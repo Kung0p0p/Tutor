@@ -287,45 +287,56 @@
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
     .av-face-lifted,
-    .av-collar-pinch {
+    .av-face-variant,
+    .av-collar-tuft,
+    .av-grab-hand {
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.14s ease;
     }
 
-    /* Active Lifted-by-Collar Dangling State */
+    /* Active Lifted-by-Collar Dangling State (Reference-Matched Scruff-Lift Silhouette) */
     .avatar-lifted .av-ground-shadow {
       opacity: 0.05;
-      transform: scale(0.52);
+      transform: scale(0.48);
     }
-    .avatar-lifted .av-collar-pinch {
+    .avatar-lifted .av-collar-tuft,
+    .avatar-lifted .av-grab-hand {
       opacity: 1;
     }
+    .avatar-lifted .av-grab-hand {
+      transform-origin: 106px 96px;
+      transform: translate(11px, 6px);
+    }
+    /* Pivot entire dangling body directly from the pinched back-collar point (106px, 96px) */
     .avatar-lifted .av-rig {
-      transform-origin: 80px 64px;
+      transform-origin: 106px 96px;
       animation: none !important;
       transform: translateY(-6px) rotate(var(--lift-angle, 0deg)) scaleY(var(--lift-stretch, 1));
       will-change: transform;
     }
+    /* Head droops down-left helplessly like a lifted chibi plushie */
     .avatar-lifted .av-head {
-      transform-origin: 80px 108px;
-      animation: avLiftedHead 0.34s ease-in-out infinite !important;
+      transform-origin: 84px 110px;
+      animation: avLiftedHead 0.52s ease-in-out infinite !important;
     }
+    /* Arms hang limp straight down & inward together in front of tummy */
     .avatar-lifted .av-arm-l {
       transform-origin: 58px 124px;
-      animation: avDangleArmL 0.38s ease-in-out infinite !important;
+      animation: avDangleArmL 0.48s ease-in-out infinite !important;
     }
     .avatar-lifted .av-arm-r {
       transform-origin: 102px 124px;
-      animation: avDangleArmR 0.38s ease-in-out infinite !important;
+      animation: avDangleArmR 0.48s ease-in-out infinite !important;
     }
+    /* Legs hang limp straight down-left with subtle helpless sway & gravity lag */
     .avatar-lifted .av-leg-l {
       transform-origin: 71px 168px;
-      animation: avDangleLegL 0.42s ease-in-out infinite !important;
+      animation: avDangleLegL 0.56s ease-in-out infinite !important;
     }
     .avatar-lifted .av-leg-r {
       transform-origin: 89px 168px;
-      animation: avDangleLegR 0.42s ease-in-out infinite !important;
+      animation: avDangleLegR 0.56s ease-in-out infinite !important;
     }
     .avatar-lifted .av-eyes,
     .avatar-lifted .av-mouth-idle,
@@ -334,6 +345,14 @@
       animation: none !important;
     }
     .avatar-lifted .av-face-lifted {
+      opacity: 1 !important;
+    }
+    /* Show whichever of the 5 funny dangling faces is active */
+    .avatar-lifted.lift-face-shock .av-face-shock,
+    .avatar-lifted.lift-face-derp .av-face-derp,
+    .avatar-lifted.lift-face-cry .av-face-cry,
+    .avatar-lifted.lift-face-pout .av-face-pout,
+    .avatar-lifted.lift-face-deadpan .av-face-deadpan {
       opacity: 1 !important;
     }
     .avatar-lifted .av-panic-pupils {
@@ -346,7 +365,11 @@
     }
     .avatar-lifted .av-sweat-drop {
       transform-origin: 112px 70px;
-      animation: avSweatBob 0.5s ease-in-out infinite;
+      animation: avSweatBob 0.52s ease-in-out infinite;
+    }
+    .avatar-lifted .av-tears {
+      transform-origin: 80px 90px;
+      animation: avTearShimmer 0.45s ease-in-out infinite;
     }
 
     /* Soft landing bounce after being set down */
@@ -356,24 +379,24 @@
     }
 
     @keyframes avLiftedHead {
-      0%, 100% { transform: translateY(3.5px) rotate(calc(var(--lift-limb, 0deg) * 0.28 - 2.5deg)); }
-      50% { transform: translateY(4.5px) rotate(calc(var(--lift-limb, 0deg) * 0.28 + 2.5deg)); }
+      0%, 100% { transform: translate(-7px, 7px) rotate(calc(-17deg + var(--lift-limb, 0deg) * 0.24)); }
+      50% { transform: translate(-7px, 8.5px) rotate(calc(-14deg + var(--lift-limb, 0deg) * 0.24)); }
     }
     @keyframes avDangleArmL {
-      0%, 100% { transform: translateY(2px) rotate(calc(24deg + var(--lift-limb, 0deg) * 0.75)); }
-      50% { transform: translateY(3px) rotate(calc(38deg + var(--lift-limb, 0deg) * 0.75)); }
+      0%, 100% { transform: translate(5px, 6px) rotate(calc(-35deg + var(--lift-limb, 0deg) * 0.65)); }
+      50% { transform: translate(5px, 7px) rotate(calc(-29deg + var(--lift-limb, 0deg) * 0.65)); }
     }
     @keyframes avDangleArmR {
-      0%, 100% { transform: translateY(2px) rotate(calc(-24deg + var(--lift-limb, 0deg) * 0.75)); }
-      50% { transform: translateY(3px) rotate(calc(-38deg + var(--lift-limb, 0deg) * 0.75)); }
+      0%, 100% { transform: translate(-6px, 6px) rotate(calc(37deg + var(--lift-limb, 0deg) * 0.65)); }
+      50% { transform: translate(-6px, 7px) rotate(calc(31deg + var(--lift-limb, 0deg) * 0.65)); }
     }
     @keyframes avDangleLegL {
-      0%, 100% { transform: translateY(3px) rotate(calc(-9deg + var(--lift-limb, 0deg) * 0.95)); }
-      50% { transform: translateY(4px) rotate(calc(13deg + var(--lift-limb, 0deg) * 0.95)); }
+      0%, 100% { transform: translate(-2px, 4px) scaleY(1.06) rotate(calc(7deg + var(--lift-limb, 0deg) * 0.95)); }
+      50% { transform: translate(-2px, 5px) scaleY(1.06) rotate(calc(13deg + var(--lift-limb, 0deg) * 0.95)); }
     }
     @keyframes avDangleLegR {
-      0%, 100% { transform: translateY(3px) rotate(calc(13deg + var(--lift-limb, 0deg) * 0.95)); }
-      50% { transform: translateY(4px) rotate(calc(-9deg + var(--lift-limb, 0deg) * 0.95)); }
+      0%, 100% { transform: translate(-1px, 4px) scaleY(1.06) rotate(calc(11deg + var(--lift-limb, 0deg) * 0.95)); }
+      50% { transform: translate(-1px, 5px) scaleY(1.06) rotate(calc(5deg + var(--lift-limb, 0deg) * 0.95)); }
     }
     @keyframes avPanicPupil {
       0%, 100% { transform: translate(0px, 0px); }
@@ -388,6 +411,10 @@
     @keyframes avSweatBob {
       0%, 100% { transform: translateY(0px) scale(1); }
       50% { transform: translateY(3px) scale(1.06); }
+    }
+    @keyframes avTearShimmer {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.95; }
+      50% { transform: translateY(1.8px) scale(1.08); opacity: 1; }
     }
     @keyframes avLandingSquish {
       0% { transform: translateY(-6px) scaleX(0.95) scaleY(1.06); }
@@ -437,10 +464,11 @@
           <i data-lucide="book-heart" class="w-4 h-4"></i>
           <span id="libraryCountBadge" class="px-1.5 text-xs rounded-full bg-teal-100 text-teal-800">0</span>
         </button>
-        <button id="openSyncModalBtn" type="button" title="ซิงค์ข้อมูลข้ามเครื่อง (Firebase Cloud)"
-          class="relative px-2 py-1.5 rounded-xl bg-sky-50 border-2 border-sky-200 text-sky-800 hover:bg-sky-100 text-xs font-bold flex items-center gap-1">
+        <button id="openSyncModalBtn" type="button" title="เชื่อมต่อฐานข้อมูล Cloud (Firebase) สำหรับใช้หลายเครื่อง"
+          class="relative px-2.5 py-1.5 rounded-xl bg-sky-50 border-2 border-sky-300 text-sky-900 hover:bg-sky-100 text-xs font-bold flex items-center gap-1.5 shadow-xs">
           <span>☁️</span>
-          <span id="navSyncDot" class="w-2 h-2 rounded-full bg-gray-300"></span>
+          <span id="navSyncLabel">Cloud ข้ามเครื่อง</span>
+          <span id="navSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
         </button>
         <button id="toggleBuddyBtn" type="button" title="ซ่อน/แสดงอวตารลอยตัว"
           class="p-1.5 rounded-xl bg-pink-50 border-2 border-pink-200 text-pink-600 hover:bg-pink-100 text-xs font-bold">
@@ -543,15 +571,15 @@
     </div>
   </div>
 
-  <!-- Firebase Cloud Sync Modal -->
+  <!-- Firebase Cloud Sync Modal (Multi-Device Cloud-First) -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-[#4A3B32]/45 backdrop-blur-xs flex items-center justify-center p-3">
     <div class="bubbly-card w-full max-w-md p-4 sm:p-5 space-y-3.5 pop-in max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="text-2xl">☁️</span>
           <div>
-            <h3 class="text-base sm:text-lg font-bold text-[#4A3B32]">ซิงค์ข้อมูลข้ามเครื่อง (Firebase)</h3>
-            <p class="text-xs text-[#8C7A70]">เก็บคลังข้อสอบ แต้ม ชุดอวตาร และสติ๊กเกอร์ไว้บน Cloud</p>
+            <h3 class="text-base sm:text-lg font-bold text-[#4A3B32]">เชื่อมฐานข้อมูล Cloud (หลายเครื่อง)</h3>
+            <p class="text-xs text-[#8C7A70]">ซิงค์ข้อสอบ แต้ม ชุดอวตาร และประวัติข้ามคอม/มือถือ/iPad อัตโนมัติ</p>
           </div>
         </div>
         <button id="closeSyncModalBtn" type="button" class="w-9 h-9 rounded-xl bg-[#F7EFEA] text-[#6D5B50] font-bold flex items-center justify-center hover:bg-rose-100 hover:text-rose-600">
@@ -559,18 +587,18 @@
         </button>
       </div>
 
-      <!-- Status Banner -->
-      <div id="syncStatusBox" class="p-3 rounded-xl bg-sky-50 border-2 border-sky-200 text-xs font-bold text-sky-900 leading-relaxed">
-        ยังไม่เชื่อมต่อ Firebase (ตอนนี้เก็บข้อมูลเฉพาะในเครื่องนี้)
+      <!-- Cloud Connection Status Banner -->
+      <div id="syncStatusBox" class="p-3 rounded-xl bg-amber-50 border-2 border-amber-200 text-xs font-bold text-amber-900 leading-relaxed">
+        ยังไม่ได้เชื่อม Firebase Cloud — กรอก Project ID ด้านล่างเพื่อซิงค์อัตโนมัติทุกเครื่อง
       </div>
 
-      <!-- Connection Form -->
+      <!-- Connection Form (Front & Center) -->
       <div class="space-y-2.5">
         <div class="space-y-1">
           <label for="fbProjectInput" class="text-xs font-bold text-[#4A3B32] block">
-            1. Firebase Project ID <span class="font-normal text-[#8C7A70]">(วางโค้ด firebaseConfig ทั้งก้อนก็ได้ ระบบดึงให้เอง)</span>
+            1. Firebase Project ID <span class="font-normal text-[#8C7A70]">(วางโค้ด firebaseConfig ทั้งก้อนก็ได้)</span>
           </label>
-          <input id="fbProjectInput" type="text" placeholder="เช่น nongmee-tutor-12345 หรือวาง firebaseConfig"
+          <input id="fbProjectInput" type="text" placeholder="เช่น nongmee-tutor-12345"
             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
             style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;"
             class="w-full rounded-xl border-2 border-[#EEDFD7] px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:border-sky-400" />
@@ -578,23 +606,23 @@
 
         <div class="space-y-1">
           <label for="fbSyncCodeInput" class="text-xs font-bold text-[#4A3B32] block">
-            2. รหัสซิงค์ของบ้าน / ห้องเรียน <span class="font-normal text-[#8C7A70]">(ตั้งเองได้เลย ใช้รหัสเดียวกันทุกเครื่อง)</span>
+            2. รหัสซิงค์ส่วนตัว <span class="font-normal text-[#8C7A70]">(ตั้งเอง ใช้รหัสเดียวกันทุกเครื่อง)</span>
           </label>
-          <input id="fbSyncCodeInput" type="text" placeholder="เช่น baan-nongmee-2026"
+          <input id="fbSyncCodeInput" type="text" placeholder="เช่น my-nongmee-2026"
             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
             style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;"
             class="w-full rounded-xl border-2 border-[#EEDFD7] px-3 py-2 text-xs sm:text-sm bg-white focus:outline-none focus:border-sky-400" />
         </div>
 
         <div class="grid grid-cols-2 gap-2 pt-0.5">
-          <button id="fbConnectBtn" type="button" class="btn-bubbly col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-bold text-sm">
-            🔌 เชื่อมต่อและซิงค์อัตโนมัติ
+          <button id="fbConnectBtn" type="button" class="btn-bubbly col-span-2 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 text-white font-bold text-sm shadow-sm">
+            🔌 เชื่อมต่อและซิงค์ข้ามเครื่องอัตโนมัติ
           </button>
           <button id="fbPushNowBtn" type="button" class="btn-bubbly py-2 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-950 font-bold text-xs">
-            ⬆️ ส่งข้อมูลเครื่องนี้ขึ้น Cloud
+            ⬆️ ส่งข้อมูลขึ้น Cloud
           </button>
           <button id="fbPullNowBtn" type="button" class="btn-bubbly py-2 rounded-xl bg-teal-50 border-2 border-teal-300 text-teal-900 font-bold text-xs">
-            ⬇️ ดึงข้อมูลจาก Cloud มาใส่
+            ⬇️ ดึงข้อมูลจาก Cloud
           </button>
         </div>
 
@@ -605,13 +633,13 @@
         </div>
       </div>
 
-      <!-- Step-by-Step Setup Guide -->
-      <details class="rounded-xl bg-[#FFFDF7] border-2 border-[#F3E8E2] p-3 text-xs text-[#6D5B50] space-y-1.5">
-        <summary class="font-bold text-[#4A3B32] cursor-pointer">📖 วิธีตั้งค่า Firebase ฟรี (ทำครั้งเดียว 2 นาที)</summary>
-        <div class="pt-2 space-y-1.5 leading-relaxed">
-          <p>1. เข้าเว็บ <strong>console.firebase.google.com</strong> แล้วกด <strong>Create a project</strong> (ตั้งชื่ออะไรก็ได้ เช่น <code>nongmee-tutor</code>)</p>
-          <p>2. ในเมนูซ้าย กด <strong>Build → Firestore Database → Create database</strong> เลือกโหมด <strong>Start in test mode</strong> แล้วกด Create</p>
-          <p>3. ไปที่แท็บ <strong>Rules</strong> ของ Firestore แล้ววางโค้ดนี้ลงไปและกด <strong>Publish</strong>:</p>
+      <!-- Quick 3-Step Setup Guide -->
+      <details open class="rounded-xl bg-[#FFFDF7] border-2 border-[#F3E8E2] p-3 text-xs text-[#6D5B50] space-y-1.5">
+        <summary class="font-bold text-[#4A3B32] cursor-pointer">📖 วิธีเปิด Firebase ฟรีใน 1 นาที (ทำครั้งเดียวใช้ได้ทุกเครื่อง)</summary>
+        <div class="pt-1.5 space-y-1.5 leading-relaxed">
+          <p>1. เข้า <strong>console.firebase.google.com</strong> → กด <strong>Create a project</strong></p>
+          <p>2. เมนูซ้ายเลือก <strong>Build → Firestore Database → Create database</strong> (เลือก Test mode)</p>
+          <p>3. แท็บ <strong>Rules</strong> วางโค้ดนี้แล้วกด <strong>Publish</strong>:</p>
           <div class="relative bg-[#2B2D42] text-emerald-300 rounded-lg p-2 text-[11px] font-mono overflow-x-auto">
             <pre id="fbRulesSnippet">rules_version = '2';
 service cloud.firestore {
@@ -625,19 +653,19 @@ service cloud.firestore {
               📋 คัดลอก Rules
             </button>
           </div>
-          <p>4. นำ <strong>Project ID</strong> (ดูได้จาก ⚙️ Project settings) และตั้ง <strong>รหัสซิงค์</strong> มากรอกด้านบน แล้วกดเชื่อมต่อได้เลย!</p>
+          <p>4. นำ <strong>Project ID</strong> มากรอกด้านบน (หรือส่งให้ผมฝังลงในแอปให้เลย จะได้เชื่อมอัตโนมัติทุกเครื่องโดยไม่ต้องกรอกอีก!)</p>
         </div>
       </details>
 
-      <!-- Bonus Offline Backup / Restore -->
+      <!-- Backup / Restore File -->
       <div class="pt-2 border-t border-[#F3E8E2] space-y-1.5">
-        <p class="text-[11px] font-bold text-[#8C7A70]">💾 สำรอง / กู้คืนเป็นไฟล์ (ใช้ได้แม้ไม่ต่อ Firebase)</p>
+        <p class="text-[11px] font-bold text-[#8C7A70]">📦 หรือสำรอง / ย้ายข้อมูลด้วยไฟล์ (.json)</p>
         <div class="flex gap-2">
           <button id="exportBackupBtn" type="button" class="btn-bubbly flex-1 py-2 rounded-xl bg-white border-2 border-[#EEDFD7] text-[#4A3B32] font-bold text-xs">
-            💾 ส่งออกไฟล์ (.json)
+            📥 ส่งออกไฟล์ (.json)
           </button>
           <label class="btn-bubbly flex-1 py-2 rounded-xl bg-white border-2 border-[#EEDFD7] text-[#4A3B32] font-bold text-xs text-center cursor-pointer">
-            📂 นำเข้าไฟล์
+            📤 นำเข้าไฟล์
             <input id="importBackupInput" type="file" accept=".json,application/json" class="hidden" />
           </label>
         </div>
@@ -1802,12 +1830,27 @@ service cloud.firestore {
     let _fbSyncTimer = null;
     let _isApplyingCloudData = false;
 
+    const DEFAULT_FIREBASE_CONFIG = {
+      projectId: 'tutor-dc262',
+      apiKey: '',
+      syncCode: 'Katie',
+      lastSyncedAt: 0
+    };
+
     function getFirebaseConfig() {
       try {
         const raw = localStorage.getItem(FIREBASE_STORAGE);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.disconnected) {
+            return { projectId: '', apiKey: '', syncCode: '', lastSyncedAt: 0, disconnected: true };
+          }
+          if (parsed && parsed.projectId && parsed.syncCode) {
+            return parsed;
+          }
+        }
       } catch (e) {}
-      return { projectId: '', apiKey: '', syncCode: '', lastSyncedAt: 0 };
+      return { ...DEFAULT_FIREBASE_CONFIG };
     }
 
     function saveFirebaseConfig(cfg) {
@@ -1825,7 +1868,7 @@ service cloud.firestore {
       setNavSyncState('syncing');
       _fbSyncTimer = setTimeout(() => {
         pushToFirebase(true).catch(() => {});
-      }, 1200);
+      }, 900);
     }
 
     function saveSettings() {
@@ -2604,35 +2647,96 @@ service cloud.firestore {
         <circle cx="80" cy="89" r="1.5" fill="#D49A7E" opacity="0.65"/>
         <path class="av-mouth-idle" d="M76 95 Q80 100 84 95" stroke="#5A3828" stroke-width="2.4" fill="none" stroke-linecap="round"/>
         <ellipse class="av-mouth-talk" cx="80" cy="96.5" rx="4.4" ry="3.8" fill="#E86F7E" stroke="#5A3828" stroke-width="1.7"/>
-        <!-- Funny Startled / Flustered Face When Lifted By Collar -->
+        <!-- 5 Funny Dangling Faces When Lifted By Collar (Reference-Matched) -->
         <g class="av-face-lifted">
-          <!-- Extra flustered panic blush streaks -->
-          <g stroke="#FF6B8B" stroke-width="1.5" stroke-linecap="round" opacity="0.85">
-            <line x1="45" y1="95" x2="43" y2="101"/><line x1="49" y1="95" x2="47" y2="101"/><line x1="53" y1="95" x2="51" y2="101"/>
-            <line x1="107" y1="95" x2="105" y2="101"/><line x1="111" y1="95" x2="109" y2="101"/><line x1="115" y1="95" x2="113" y2="101"/>
+          <!-- 1) SHOCK: Wide O_O startled eyes + jittering pinpoint pupils + wavy scream mouth -->
+          <g class="av-face-variant av-face-shock">
+            <g stroke="#FF6B8B" stroke-width="1.4" stroke-linecap="round" opacity="0.85">
+              <line x1="45" y1="95" x2="43" y2="101"/><line x1="49" y1="95" x2="47" y2="101"/><line x1="53" y1="95" x2="51" y2="101"/>
+              <line x1="107" y1="95" x2="105" y2="101"/><line x1="111" y1="95" x2="109" y2="101"/><line x1="115" y1="95" x2="113" y2="101"/>
+            </g>
+            <path d="M55 71 Q62 67 69 72" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+            <path d="M91 72 Q98 67 105 71" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+            <circle cx="64" cy="84" r="9.2" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <circle cx="96" cy="84" r="9.2" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <g class="av-panic-pupils">
+              <circle cx="64" cy="84" r="2.7" fill="#3B251E"/>
+              <circle cx="62.6" cy="82.4" r="1.1" fill="#FFFFFF"/>
+              <circle cx="96" cy="84" r="2.7" fill="#3B251E"/>
+              <circle cx="94.6" cy="82.4" r="1.1" fill="#FFFFFF"/>
+            </g>
+            <g class="av-sweat-drop">
+              <path d="M113 60 C113 60 118.5 68.5 118.5 72.5 C118.5 75.8 116 78 113 78 C110 78 107.5 75.8 107.5 72.5 C107.5 68.5 113 60 113 60 Z" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1.6" stroke-linejoin="round"/>
+              <ellipse cx="111.5" cy="71" rx="1.4" ry="2.6" fill="#FFFFFF" opacity="0.9"/>
+            </g>
+            <g class="av-panic-mouth">
+              <path d="M72 97 C73.5 92.5 76.5 94 78 92.5 C79.5 91.2 80.5 91.2 82 92.5 C83.5 94 86.5 92.5 88 97 C87 101.8 83.5 102.2 80 101.2 C76.5 102.2 73 101.8 72 97 Z" fill="#E85D75" stroke="#5A3828" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M75.5 99.6 Q80 96.8 84.5 99.6" fill="#FF9EB0" stroke="none"/>
+            </g>
           </g>
-          <!-- Worried crooked comedy eyebrows -->
-          <path d="M55 71 Q62 67 69 72" stroke="#5A3828" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <path d="M91 72 Q98 67 105 71" stroke="#5A3828" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-          <!-- Wide round comedy O_O sclera -->
-          <circle cx="64" cy="84" r="9.4" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.3"/>
-          <circle cx="96" cy="84" r="9.4" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.3"/>
-          <!-- Tiny jittering panic pupils -->
-          <g class="av-panic-pupils">
-            <circle cx="64" cy="84" r="2.7" fill="#3B251E"/>
-            <circle cx="62.6" cy="82.4" r="1.1" fill="#FFFFFF"/>
-            <circle cx="96" cy="84" r="2.7" fill="#3B251E"/>
-            <circle cx="94.6" cy="82.4" r="1.1" fill="#FFFFFF"/>
+
+          <!-- 2) DERP: Blank o_o chibi circles + tiny helpless mouth + sweatdrop -->
+          <g class="av-face-variant av-face-derp">
+            <line x1="59" y1="73" x2="66" y2="73" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
+            <line x1="94" y1="73" x2="101" y2="73" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
+            <circle cx="64" cy="85" r="5.6" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <circle cx="96" cy="85" r="5.6" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <ellipse cx="80" cy="96.5" rx="2.6" ry="1.8" fill="#5A3828"/>
+            <g class="av-sweat-drop">
+              <path d="M112 63 C112 63 116.5 70 116.5 73 C116.5 75.5 114.5 77.5 112 77.5 C109.5 77.5 107.5 75.5 107.5 73 C107.5 70 112 63 112 63 Z" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1.5"/>
+              <ellipse cx="110.8" cy="72" rx="1.1" ry="2.1" fill="#FFFFFF" opacity="0.9"/>
+            </g>
           </g>
-          <!-- Giant shiny anime sweatdrop on temple -->
-          <g class="av-sweat-drop">
-            <path d="M113 60 C113 60 118.5 68.5 118.5 72.5 C118.5 75.8 116 78 113 78 C110 78 107.5 75.8 107.5 72.5 C107.5 68.5 113 60 113 60 Z" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1.6" stroke-linejoin="round"/>
-            <ellipse cx="111.5" cy="71" rx="1.4" ry="2.6" fill="#FFFFFF" opacity="0.9"/>
+
+          <!-- 3) CRY: Teary glistening puppy eyes + worried brows + trembling cry mouth -->
+          <g class="av-face-variant av-face-cry">
+            <path d="M54 75 Q61 73 68 69" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+            <path d="M106 75 Q99 73 92 69" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="64" cy="85" rx="8.6" ry="7.8" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <ellipse cx="96" cy="85" rx="8.6" ry="7.8" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <circle cx="64.5" cy="85.5" r="5.3" fill="#5A3828"/>
+            <circle cx="95.5" cy="85.5" r="5.3" fill="#5A3828"/>
+            <circle cx="62" cy="83" r="2.2" fill="#FFFFFF"/>
+            <circle cx="93" cy="83" r="2.2" fill="#FFFFFF"/>
+            <!-- Glistening tear pools & drops -->
+            <g class="av-tears">
+              <ellipse cx="65" cy="91" rx="6.2" ry="2.8" fill="#8CE2FF" opacity="0.9"/>
+              <ellipse cx="95" cy="91" rx="6.2" ry="2.8" fill="#8CE2FF" opacity="0.9"/>
+              <circle cx="55.5" cy="93.5" r="2.6" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1"/>
+              <circle cx="104.5" cy="93.5" r="2.6" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1"/>
+            </g>
+            <g class="av-panic-mouth">
+              <path d="M73 97.5 Q76.5 93.5 80 96.5 Q83.5 93.5 87 97.5 Q83.5 101 80 99.5 Q76.5 101 73 97.5 Z" fill="#F2798F" stroke="#5A3828" stroke-width="1.8" stroke-linejoin="round"/>
+            </g>
           </g>
-          <!-- Funny wavy shocked scream mouth -->
-          <g class="av-panic-mouth">
-            <path d="M72 97 C73.5 92.5 76.5 94 78 92.5 C79.5 91.2 80.5 91.2 82 92.5 C83.5 94 86.5 92.5 88 97 C87 101.8 83.5 102.2 80 101.2 C76.5 102.2 73 101.8 72 97 Z" fill="#E85D75" stroke="#5A3828" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M75.5 99.6 Q80 96.8 84.5 99.6" fill="#FF9EB0" stroke="none"/>
+
+          <!-- 4) POUT: Grumpy-cute furrowed brows + fierce chibi glare + tiny frown -->
+          <g class="av-face-variant av-face-pout">
+            <path d="M54 71 L70 78" stroke="#5A3828" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M106 71 L90 78" stroke="#5A3828" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M55 81 Q63 79 71 84 Q69 91 63 91 Q56 91 55 81 Z" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M105 81 Q97 79 89 84 Q91 91 97 91 Q104 91 105 81 Z" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.1" stroke-linejoin="round"/>
+            <circle cx="64.5" cy="85.5" r="4.1" fill="#4A2E25"/>
+            <circle cx="95.5" cy="85.5" r="4.1" fill="#4A2E25"/>
+            <circle cx="63" cy="84" r="1.4" fill="#FFFFFF"/>
+            <circle cx="94" cy="84" r="1.4" fill="#FFFFFF"/>
+            <!-- Tiny grumpy frown -->
+            <path d="M76.5 97.5 Q80 94 83.5 97.5" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+            <!-- Little anime anger pop mark on temple -->
+            <path d="M110 62 Q112 65 109 67 M115 62 Q113 65 116 67 M110 70 Q112 68 109 67 M115 70 Q113 68 116 67" stroke="#FF5A79" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- 5) DEADPAN: Unimpressed half-lidded eyes + tiny resigned mouth -->
+          <g class="av-face-variant av-face-deadpan">
+            <line x1="55" y1="74" x2="68" y2="75" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
+            <line x1="92" y1="75" x2="105" y2="74" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M55 82 L72 82 Q71 91 63.5 91 Q56 91 55 82 Z" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M88 82 L105 82 Q104 91 96.5 91 Q89 91 88 82 Z" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.1" stroke-linejoin="round"/>
+            <circle cx="64" cy="86" r="4.2" fill="#4A2E25"/>
+            <circle cx="96" cy="86" r="4.2" fill="#4A2E25"/>
+            <circle cx="62.5" cy="84.5" r="1.3" fill="#FFFFFF"/>
+            <circle cx="94.5" cy="84.5" r="1.3" fill="#FFFFFF"/>
+            <ellipse cx="80" cy="96.5" rx="3" ry="2.1" fill="#E87A90" stroke="#5A3828" stroke-width="1.6"/>
           </g>
         </g>
       `;
@@ -2732,24 +2836,36 @@ service cloud.firestore {
         headAccLayer = `<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"><polygon points="54,42 60,18 71,32 80,14 89,32 100,18 106,42" fill="#FFE066"/><circle cx="80" cy="34" r="3.5" fill="#FF758F" stroke="none"/></g>`;
       }
 
-      const collarPinchLayer = fullBody ? `
-        <g class="av-collar-pinch">
-          <!-- Pulled-up collar fabric tuft behind neck -->
-          <path d="M70 116 Q80 96 90 116 Z" fill="${ot.top}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
-          <!-- Subtle vertical tension cord/tug up to the grab pinch point above head -->
-          <line x1="80" y1="16" x2="80" y2="38" stroke="#FF7597" stroke-width="2.4" stroke-dasharray="3.5 3.5" stroke-linecap="round" opacity="0.85"/>
-          <!-- Cute comic pinching fingers / collar-grab badge right at top pivot -->
-          <g transform="translate(80, 12)">
-            <ellipse cx="0" cy="0" rx="13" ry="8" fill="#FFF0E6" stroke="${INK}" stroke-width="2.2"/>
-            <path d="M-7 -2 C-5 3 -1 4 0 0 C1 4 5 3 7 -2" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
-            <!-- Little comic shock/lift motion lines -->
-            <line x1="-18" y1="-4" x2="-24" y2="-8" stroke="#FF7597" stroke-width="2.2" stroke-linecap="round"/>
-            <line x1="18" y1="-4" x2="24" y2="-8" stroke="#FF7597" stroke-width="2.2" stroke-linecap="round"/>
-            <line x1="0" y1="-12" x2="0" y2="-18" stroke="#FFB703" stroke-width="2.2" stroke-linecap="round"/>
+      const collarTuftLayer = fullBody ? `
+        <g class="av-collar-tuft">
+          <!-- Pulled-up back collar fabric pinched right behind her neck/shoulder -->
+          <path d="M90 120 C97 106 104 96 111 92 C118 96 119 107 110 121 Z" fill="${ot.top}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M104 98 Q108 107 104 117" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.65"/>
+        </g>` : '';
+      const grabHandLayer = fullBody ? `
+        <g class="av-grab-hand">
+          <!-- Stylized anime hand reaching down from top-right, pinching the back of her collar -->
+          <g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+            <!-- Wrist & forearm entering cleanly from upper-right -->
+            <path d="M128 -18 L156 -8 L142 54 C140 62 135 72 126 78 L108 86 L101 74 L118 46 Z" fill="#FFE6D5"/>
+            <!-- Soft warm shading along wrist/palm -->
+            <path d="M136 -14 L152 -8 L138 52 C136 60 132 68 124 74 L118 68 C126 62 130 52 132 42 Z" fill="#F8CEB8" stroke="none"/>
+            <!-- Curled middle, ring & pinky fingers along the right side of the hand -->
+            <path d="M142 50 C150 56 148 67 139 71 C134 73 128 71 126 66" fill="#FFE6D5"/>
+            <path d="M137 64 C144 69 142 79 133 82 C128 84 122 81 120 76" fill="#FFE6D5"/>
+            <path d="M130 75 C135 79 133 88 125 90 C120 91 115 88 114 84" fill="#FFE6D5"/>
+            <!-- Index finger & thumb pinching tightly onto the pulled collar fold at (98, 92) -->
+            <path d="M116 66 C108 72 100 81 96 90 C94 95 101 98 106 94 C112 89 118 82 124 76" fill="#FFE6D5"/>
+            <path d="M107 60 C100 68 95 79 94 87 C94 92 100 94 104 89 C108 83 113 76 117 69" fill="#FFDFCA"/>
+          </g>
+          <!-- Little comic tug/sparkle lines around the pinch -->
+          <g stroke="#FF7597" stroke-width="2" stroke-linecap="round" opacity="0.85">
+            <line x1="112" y1="98" x2="119" y2="102"/>
+            <line x1="116" y1="91" x2="123" y2="92"/>
           </g>
         </g>` : '';
       const vb = fullBody ? '0 0 160 226' : '0 0 160 160';
-      return `<svg viewBox="${vb}" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">${defs}${bgLayer}${groundShadow}<g class="av-rig"><g filter="url(#${uid}_soft3d)">${backLayer}</g>${collarPinchLayer}<g filter="url(#${uid}_drop3d)">${bodyLayer}</g><g filter="url(#${uid}_soft3d)">${neckLayer}</g><g class="av-head"><g filter="url(#${uid}_drop3d)">${headLayer}</g><g filter="url(#${uid}_soft3d)">${frontHair}</g>${faceLayer}<g filter="url(#${uid}_drop3d)">${headAccLayer}</g></g></g></svg>`;
+      return `<svg viewBox="${vb}" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">${defs}${bgLayer}${groundShadow}${grabHandLayer}<g class="av-rig"><g filter="url(#${uid}_soft3d)">${backLayer}</g>${collarTuftLayer}<g filter="url(#${uid}_drop3d)">${bodyLayer}</g><g filter="url(#${uid}_soft3d)">${neckLayer}</g><g class="av-head"><g filter="url(#${uid}_drop3d)">${headLayer}</g><g filter="url(#${uid}_soft3d)">${frontHair}</g>${faceLayer}<g filter="url(#${uid}_drop3d)">${headAccLayer}</g></g></g></svg>`;
     }
 
     function getStudioDisplayCfg() {
@@ -5997,13 +6113,15 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
       let lastFrameTs = 0;
       let landTimer = null;
 
-      const liftedPhrases = [
-        'ว้ายยย! หิ้วคอเสื้อหนูทำไมคะ!! 😱',
-        'เหวอออ ขาหนูลอยต่องแต่งแล้วค่าา! 💦',
-        'อ๊ากก อย่าแกว่งแรงสิคะ เดี๋ยวเวียนหัว! 😵‍💫',
-        'ช่วยด้วยยย โดนหิ้วเหมือนลูกแมวเลย! 🐱💦',
-        'ปล่อยหนูลงน้าาาา! 🙈'
+      const liftedMoods = [
+        { cls: 'lift-face-shock', msg: 'ว้ายยย! หิ้วคอเสื้อหนูทำไมคะ!! 😱' },
+        { cls: 'lift-face-derp', msg: 'เอ๋... นี่หนูโดนหิ้วห้อยต่องแต่งอยู่เหรอคะ...? 😶💦' },
+        { cls: 'lift-face-cry', msg: 'แงงง อย่าหิ้วหนูแบบนี้นะ ขาลอยแล้ววว! 😭' },
+        { cls: 'lift-face-pout', msg: 'ฮึ่ม! ปล่อยหนูลงเดี๋ยวนี้เลยนะ! 😠' },
+        { cls: 'lift-face-deadpan', msg: 'เอาที่สบายใจเลยค่ะ... ยอมให้หิ้วก็ได้ 😑' }
       ];
+      const ALL_LIFT_FACE_CLASSES = liftedMoods.map(m => m.cls);
+      let lastLiftMoodIdx = -1;
       const landedPhrases = [
         'ฟู่ววว รอดแล้ว! มึนหัวนิดหน่อยแต่ไหวค่ะ! 😵‍💫✨',
         'วางหนูลงนุ่มๆ แบบนี้ค่อยยังชั่วหน่อยค่ะ! 💕',
@@ -6110,19 +6228,24 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
         if (isLifted) return;
         isLifted = true;
         clearTimeout(landTimer);
-        bodyEl.classList.remove('avatar-landing', 'mascot-jump', 'avatar-talking', 'avatar-dancing');
-        bodyEl.classList.add('avatar-lifted');
+        // Pick a fresh funny dangling expression every time she is picked up
+        let idx = Math.floor(Math.random() * liftedMoods.length);
+        if (idx === lastLiftMoodIdx) idx = (idx + 1) % liftedMoods.length;
+        lastLiftMoodIdx = idx;
+        const mood = liftedMoods[idx];
+
+        bodyEl.classList.remove('avatar-landing', 'mascot-jump', 'avatar-talking', 'avatar-dancing', ...ALL_LIFT_FACE_CLASSES);
+        bodyEl.classList.add('avatar-lifted', mood.cls);
         if (hideBtn) hideBtn.classList.add('opacity-0', 'pointer-events-none');
         playLiftSfx(false);
-        const msg = liftedPhrases[Math.floor(Math.random() * liftedPhrases.length)];
-        showQuickFloatingBubble(msg, 4500);
+        showQuickFloatingBubble(mood.msg, 4500);
         startPendulumLoop();
       }
 
       function exitLiftedMode() {
         if (!isLifted) return;
         isLifted = false;
-        bodyEl.classList.remove('avatar-lifted');
+        bodyEl.classList.remove('avatar-lifted', ...ALL_LIFT_FACE_CLASSES);
         bodyEl.classList.remove('avatar-landing');
         void bodyEl.offsetWidth;
         bodyEl.classList.add('avatar-landing');
@@ -6274,11 +6397,21 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
 
     function setNavSyncState(mode) {
       const dot = document.getElementById('navSyncDot');
+      const lbl = document.getElementById('navSyncLabel');
       if (!dot) return;
-      if (mode === 'connected') dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      else if (mode === 'syncing') dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
-      else if (mode === 'error') dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-      else dot.className = 'w-2 h-2 rounded-full bg-gray-300';
+      if (mode === 'connected') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (lbl) lbl.textContent = 'Cloud เชื่อมแล้ว';
+      } else if (mode === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+        if (lbl) lbl.textContent = 'กำลังซิงค์...';
+      } else if (mode === 'error') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        if (lbl) lbl.textContent = 'Cloud ขัดข้อง';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (lbl) lbl.textContent = 'Cloud ข้ามเครื่อง';
+      }
     }
 
     function updateSyncStatusUI(customMsg = '', tone = 'info') {
@@ -6311,8 +6444,8 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
         box.textContent = `✅ เชื่อมต่อ Firebase (${cfg.projectId}) รหัส "${cfg.syncCode}" • ซิงค์ล่าสุด: ${timeStr}`;
       } else {
         setNavSyncState('idle');
-        box.className = 'p-3 rounded-xl bg-sky-50 border-2 border-sky-200 text-xs font-bold text-sky-900 leading-relaxed';
-        box.textContent = 'ยังไม่เชื่อมต่อ Firebase (ตอนนี้เก็บข้อมูลเฉพาะในเครื่องนี้)';
+        box.className = 'p-3 rounded-xl bg-amber-50 border-2 border-amber-200 text-xs font-bold text-amber-900 leading-relaxed';
+        box.textContent = 'ยังไม่ได้เชื่อม Firebase Cloud — กรอก Project ID ด้านล่างเพื่อซิงค์อัตโนมัติทุกเครื่อง';
       }
     }
 
@@ -6562,7 +6695,7 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
     });
 
     document.getElementById('fbDisconnectBtn').addEventListener('click', () => {
-      saveFirebaseConfig({ projectId: '', apiKey: '', syncCode: '', lastSyncedAt: 0 });
+      saveFirebaseConfig({ projectId: '', apiKey: '', syncCode: '', lastSyncedAt: 0, disconnected: true });
       document.getElementById('fbProjectInput').value = '';
       document.getElementById('fbSyncCodeInput').value = '';
       updateSyncStatusUI();
@@ -6620,12 +6753,27 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
     updateTextStats();
     renderMenuStickers();
     updateSyncStatusUI();
-    // Auto-pull latest Cloud data silently on startup if Firebase is already configured
-    (function autoInitFirebaseSync() {
+    // Auto-connect to embedded Firebase Cloud (tutor-dc262 / Katie) on every device!
+    (async function autoInitFirebaseSync() {
       const cfg = getFirebaseConfig();
+      updateSyncStatusUI();
       if (cfg.projectId && cfg.syncCode) {
-        pullFromFirebase(true, true).catch(() => {});
+        try {
+          const res = await pullFromFirebase(true, false);
+          if (res && res.ok && !res.exists) {
+            await pushToFirebase(true);
+          }
+        } catch (e) {}
       }
+      // Also silently pull latest updates whenever switching back to this tab on another device
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          const cur = getFirebaseConfig();
+          if (cur.projectId && cur.syncCode) {
+            pullFromFirebase(true, true).catch(() => {});
+          }
+        }
+      });
     })();
     lucide.createIcons();
   </script>
