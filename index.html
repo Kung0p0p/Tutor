@@ -4431,8 +4431,31 @@ service cloud.firestore {
       return msg ? `เชื่อมต่อ Gemini ไม่สำเร็จ (${msg.slice(0, 90)})` : `เชื่อมต่อ Gemini ไม่สำเร็จ (รหัส ${status || 'เครือข่าย'})`;
     }
 
+    async function discoverActiveGeminiFlashModel(apiKey) {
+      const urls = [
+        { url: 'https://generativelanguage.googleapis.com/v1beta/models', headers: { 'x-goog-api-key': apiKey } },
+        { url: `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, headers: {} }
+      ];
+      for (const opt of urls) {
+        try {
+          const r = await fetch(opt.url, { headers: opt.headers });
+          if (!r.ok) continue;
+          const j = await r.json();
+          const list = Array.isArray(j.models) ? j.models : [];
+          const candidates = list
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+            .map(m => String(m.name || '').replace(/^models\//, ''))
+            .filter(n => /gemini/i.test(n) && !/embedding|tts|audio|live|image|robotics|computer-use/i.test(n));
+          const preferred = candidates.find(n => /flash-lite/i.test(n)) || candidates.find(n => /flash/i.test(n)) || candidates[0];
+          if (preferred) return preferred;
+        } catch (e) {}
+      }
+      return '';
+    }
+
     async function callGeminiEndpoint(payload, apiKey) {
-      const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+      // Current active Google AI Studio models (Dec 2026: gemini-2.0-flash retired)
+      const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
       // Prefer x-goog-api-key header (required/recommended for new AQ. keys), fallback to ?key= if needed
       const authModes = [
         (model) => ({
@@ -4444,8 +4467,9 @@ service cloud.firestore {
           headers: { 'Content-Type': 'application/json' }
         })
       ];
-      let lastErr = null;
-      for (const model of models) {
+
+      async function tryModel(model) {
+        let err = null;
         for (const buildReq of authModes) {
           const req = buildReq(model);
           try {
@@ -4456,26 +4480,42 @@ service cloud.firestore {
             });
             if (resp.ok) {
               const data = await resp.json();
-              return { data, model };
+              return { ok: true, data, model };
             }
             let apiMsg = '';
             try {
               const errJson = await resp.json();
               apiMsg = errJson?.error?.message || '';
             } catch (e) {}
-            lastErr = new Error(formatGeminiErrorThai(resp.status, apiMsg));
-            // If 401, try next auth mode before giving up on this model
+            err = new Error(formatGeminiErrorThai(resp.status, apiMsg));
             if (resp.status === 401) continue;
-            if (resp.status === 400 && /API_KEY_INVALID|API key not valid/i.test(apiMsg)) return Promise.reject(lastErr);
-            if (resp.status === 403) return Promise.reject(lastErr);
+            if (resp.status === 400 && /API_KEY_INVALID|API key not valid/i.test(apiMsg)) return { ok: false, fatal: true, err };
+            if (resp.status === 403) return { ok: false, fatal: true, err };
             break; // try next model for 404/429/5xx
           } catch (netErr) {
-            lastErr = new Error(formatGeminiErrorThai(0, netErr.message));
-            // Try fallback auth mode in case custom header triggered CORS preflight block
+            err = new Error(formatGeminiErrorThai(0, netErr.message));
             continue;
           }
         }
+        return { ok: false, fatal: false, err };
       }
+
+      let lastErr = null;
+      for (const model of models) {
+        const res = await tryModel(model);
+        if (res.ok) return { data: res.data, model: res.model };
+        lastErr = res.err;
+        if (res.fatal) throw lastErr;
+      }
+
+      // Dynamic fallback: ask Google AI Studio for any active Flash model available to this key
+      const discovered = await discoverActiveGeminiFlashModel(apiKey);
+      if (discovered && !models.includes(discovered)) {
+        const res = await tryModel(discovered);
+        if (res.ok) return { data: res.data, model: res.model };
+        if (res.err) lastErr = res.err;
+      }
+
       throw lastErr || new Error('เชื่อมต่อ Gemini ไม่สำเร็จ');
     }
 
