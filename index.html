@@ -287,56 +287,45 @@
       transition: opacity 0.22s ease, transform 0.22s ease;
     }
     .av-face-lifted,
-    .av-face-variant,
-    .av-collar-tuft,
-    .av-grab-hand {
+    .av-collar-pinch {
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.14s ease;
     }
 
-    /* Active Lifted-by-Collar Dangling State (Reference-Matched Scruff-Lift Silhouette) */
+    /* Active Lifted-by-Collar Dangling State */
     .avatar-lifted .av-ground-shadow {
       opacity: 0.05;
-      transform: scale(0.48);
+      transform: scale(0.52);
     }
-    .avatar-lifted .av-collar-tuft,
-    .avatar-lifted .av-grab-hand {
+    .avatar-lifted .av-collar-pinch {
       opacity: 1;
     }
-    .avatar-lifted .av-grab-hand {
-      transform-origin: 106px 96px;
-      transform: translate(11px, 6px);
-    }
-    /* Pivot entire dangling body directly from the pinched back-collar point (106px, 96px) */
     .avatar-lifted .av-rig {
-      transform-origin: 106px 96px;
+      transform-origin: 80px 64px;
       animation: none !important;
       transform: translateY(-6px) rotate(var(--lift-angle, 0deg)) scaleY(var(--lift-stretch, 1));
       will-change: transform;
     }
-    /* Head droops down-left helplessly like a lifted chibi plushie */
     .avatar-lifted .av-head {
-      transform-origin: 84px 110px;
-      animation: avLiftedHead 0.52s ease-in-out infinite !important;
+      transform-origin: 80px 108px;
+      animation: avLiftedHead 0.34s ease-in-out infinite !important;
     }
-    /* Arms hang limp straight down & inward together in front of tummy */
     .avatar-lifted .av-arm-l {
       transform-origin: 58px 124px;
-      animation: avDangleArmL 0.48s ease-in-out infinite !important;
+      animation: avDangleArmL 0.38s ease-in-out infinite !important;
     }
     .avatar-lifted .av-arm-r {
       transform-origin: 102px 124px;
-      animation: avDangleArmR 0.48s ease-in-out infinite !important;
+      animation: avDangleArmR 0.38s ease-in-out infinite !important;
     }
-    /* Legs hang limp straight down-left with subtle helpless sway & gravity lag */
     .avatar-lifted .av-leg-l {
       transform-origin: 71px 168px;
-      animation: avDangleLegL 0.56s ease-in-out infinite !important;
+      animation: avDangleLegL 0.42s ease-in-out infinite !important;
     }
     .avatar-lifted .av-leg-r {
       transform-origin: 89px 168px;
-      animation: avDangleLegR 0.56s ease-in-out infinite !important;
+      animation: avDangleLegR 0.42s ease-in-out infinite !important;
     }
     .avatar-lifted .av-eyes,
     .avatar-lifted .av-mouth-idle,
@@ -344,16 +333,31 @@
       opacity: 0 !important;
       animation: none !important;
     }
+    .av-face-variant {
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
     .avatar-lifted .av-face-lifted {
       opacity: 1 !important;
     }
-    /* Show whichever of the 5 funny dangling faces is active */
     .avatar-lifted.lift-face-shock .av-face-shock,
+    .avatar-lifted.lift-face-dizzy .av-face-dizzy,
     .avatar-lifted.lift-face-derp .av-face-derp,
     .avatar-lifted.lift-face-cry .av-face-cry,
-    .avatar-lifted.lift-face-pout .av-face-pout,
-    .avatar-lifted.lift-face-deadpan .av-face-deadpan {
+    .avatar-lifted.lift-face-pout .av-face-pout {
       opacity: 1 !important;
+    }
+    .avatar-lifted .av-dizzy-spin-l {
+      transform-origin: 64px 84px;
+      animation: avDizzySpin 0.55s linear infinite;
+    }
+    .avatar-lifted .av-dizzy-spin-r {
+      transform-origin: 96px 84px;
+      animation: avDizzySpin 0.55s linear infinite reverse;
+    }
+    @keyframes avDizzySpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
     .avatar-lifted .av-panic-pupils {
       transform-origin: 80px 84px;
@@ -365,11 +369,7 @@
     }
     .avatar-lifted .av-sweat-drop {
       transform-origin: 112px 70px;
-      animation: avSweatBob 0.52s ease-in-out infinite;
-    }
-    .avatar-lifted .av-tears {
-      transform-origin: 80px 90px;
-      animation: avTearShimmer 0.45s ease-in-out infinite;
+      animation: avSweatBob 0.5s ease-in-out infinite;
     }
 
     /* Soft landing bounce after being set down */
@@ -379,24 +379,24 @@
     }
 
     @keyframes avLiftedHead {
-      0%, 100% { transform: translate(-7px, 7px) rotate(calc(-17deg + var(--lift-limb, 0deg) * 0.24)); }
-      50% { transform: translate(-7px, 8.5px) rotate(calc(-14deg + var(--lift-limb, 0deg) * 0.24)); }
+      0%, 100% { transform: translateY(3.5px) rotate(calc(var(--lift-limb, 0deg) * 0.28 - 2.5deg)); }
+      50% { transform: translateY(4.5px) rotate(calc(var(--lift-limb, 0deg) * 0.28 + 2.5deg)); }
     }
     @keyframes avDangleArmL {
-      0%, 100% { transform: translate(5px, 6px) rotate(calc(-35deg + var(--lift-limb, 0deg) * 0.65)); }
-      50% { transform: translate(5px, 7px) rotate(calc(-29deg + var(--lift-limb, 0deg) * 0.65)); }
+      0%, 100% { transform: translateY(2px) rotate(calc(24deg + var(--lift-limb, 0deg) * 0.75)); }
+      50% { transform: translateY(3px) rotate(calc(38deg + var(--lift-limb, 0deg) * 0.75)); }
     }
     @keyframes avDangleArmR {
-      0%, 100% { transform: translate(-6px, 6px) rotate(calc(37deg + var(--lift-limb, 0deg) * 0.65)); }
-      50% { transform: translate(-6px, 7px) rotate(calc(31deg + var(--lift-limb, 0deg) * 0.65)); }
+      0%, 100% { transform: translateY(2px) rotate(calc(-24deg + var(--lift-limb, 0deg) * 0.75)); }
+      50% { transform: translateY(3px) rotate(calc(-38deg + var(--lift-limb, 0deg) * 0.75)); }
     }
     @keyframes avDangleLegL {
-      0%, 100% { transform: translate(-2px, 4px) scaleY(1.06) rotate(calc(7deg + var(--lift-limb, 0deg) * 0.95)); }
-      50% { transform: translate(-2px, 5px) scaleY(1.06) rotate(calc(13deg + var(--lift-limb, 0deg) * 0.95)); }
+      0%, 100% { transform: translateY(3px) rotate(calc(-9deg + var(--lift-limb, 0deg) * 0.95)); }
+      50% { transform: translateY(4px) rotate(calc(13deg + var(--lift-limb, 0deg) * 0.95)); }
     }
     @keyframes avDangleLegR {
-      0%, 100% { transform: translate(-1px, 4px) scaleY(1.06) rotate(calc(11deg + var(--lift-limb, 0deg) * 0.95)); }
-      50% { transform: translate(-1px, 5px) scaleY(1.06) rotate(calc(5deg + var(--lift-limb, 0deg) * 0.95)); }
+      0%, 100% { transform: translateY(3px) rotate(calc(13deg + var(--lift-limb, 0deg) * 0.95)); }
+      50% { transform: translateY(4px) rotate(calc(-9deg + var(--lift-limb, 0deg) * 0.95)); }
     }
     @keyframes avPanicPupil {
       0%, 100% { transform: translate(0px, 0px); }
@@ -411,10 +411,6 @@
     @keyframes avSweatBob {
       0%, 100% { transform: translateY(0px) scale(1); }
       50% { transform: translateY(3px) scale(1.06); }
-    }
-    @keyframes avTearShimmer {
-      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.95; }
-      50% { transform: translateY(1.8px) scale(1.08); opacity: 1; }
     }
     @keyframes avLandingSquish {
       0% { transform: translateY(-6px) scaleX(0.95) scaleY(1.06); }
@@ -1860,15 +1856,16 @@ service cloud.firestore {
       updateSyncStatusUI();
     }
 
-    function scheduleCloudPush() {
+    function scheduleCloudPush(immediate = false) {
       if (_isApplyingCloudData) return;
+      if (typeof markLocalUpdated === 'function') markLocalUpdated();
       const cfg = getFirebaseConfig();
       if (!cfg.projectId || !cfg.syncCode) return;
       clearTimeout(_fbSyncTimer);
       setNavSyncState('syncing');
       _fbSyncTimer = setTimeout(() => {
         pushToFirebase(true).catch(() => {});
-      }, 900);
+      }, immediate ? 150 : 650);
     }
 
     function saveSettings() {
@@ -1951,21 +1948,38 @@ service cloud.firestore {
       }
     }
 
+    const LOCAL_UPDATED_KEY = 'nongmee_local_updated_v1';
+    function markLocalUpdated() {
+      try { localStorage.setItem(LOCAL_UPDATED_KEY, String(Date.now())); } catch (e) {}
+    }
+    function getLocalUpdatedAt() {
+      try { return Number(localStorage.getItem(LOCAL_UPDATED_KEY) || 0); } catch (e) { return 0; }
+    }
+
     function saveLibraryToStorage() {
+      markLocalUpdated();
+      const list = state.savedQuizzes.slice(0, 60);
+      let savedOk = false;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedQuizzes.slice(0, 60)));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        savedOk = true;
       } catch (e) {
-        // If quota exceeded due to many embedded images, trim oldest images first gracefully
-        try {
-          const slim = state.savedQuizzes.slice(0, 60).map((qz, idx) => idx < 15 ? qz : ({
-            ...qz,
-            questions: (qz.questions || []).map(q => { const c = { ...q }; delete c.image; return c; })
-          }));
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
-        } catch (e2) {}
+        // Quota exceeded due to embedded images: progressively trim images from oldest quizzes first
+        for (const keepImgs of [10, 5, 2, 0]) {
+          try {
+            const slim = list.map((qz, idx) => idx < keepImgs ? qz : ({
+              ...qz,
+              questions: (qz.questions || []).map(q => { const c = { ...q }; delete c.image; return c; })
+            }));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+            savedOk = true;
+            break;
+          } catch (e2) {}
+        }
       }
       updateLibraryBadge();
-      scheduleCloudPush();
+      // Push to Firebase Cloud immediately (fast 150ms debounce) so even a quick refresh never loses quizzes
+      scheduleCloudPush(true);
     }
 
     // ==================== COZY PASTEL CHIBI STICKER STYLE MULTI-SLOT SVG AVATAR ====================
@@ -2647,18 +2661,18 @@ service cloud.firestore {
         <circle cx="80" cy="89" r="1.5" fill="#D49A7E" opacity="0.65"/>
         <path class="av-mouth-idle" d="M76 95 Q80 100 84 95" stroke="#5A3828" stroke-width="2.4" fill="none" stroke-linecap="round"/>
         <ellipse class="av-mouth-talk" cx="80" cy="96.5" rx="4.4" ry="3.8" fill="#E86F7E" stroke="#5A3828" stroke-width="1.7"/>
-        <!-- 5 Funny Dangling Faces When Lifted By Collar (Reference-Matched) -->
+        <!-- 5 Randomly Cycling Funny Faces When Lifted / Shaken -->
         <g class="av-face-lifted">
-          <!-- 1) SHOCK: Wide O_O startled eyes + jittering pinpoint pupils + wavy scream mouth -->
+          <!-- 1) SHOCK (หน้าเหวอสุดขีด O_O ตาโตสั่นระริก เหงื่อแตก ปากหยัก) -->
           <g class="av-face-variant av-face-shock">
-            <g stroke="#FF6B8B" stroke-width="1.4" stroke-linecap="round" opacity="0.85">
+            <g stroke="#FF6B8B" stroke-width="1.5" stroke-linecap="round" opacity="0.85">
               <line x1="45" y1="95" x2="43" y2="101"/><line x1="49" y1="95" x2="47" y2="101"/><line x1="53" y1="95" x2="51" y2="101"/>
               <line x1="107" y1="95" x2="105" y2="101"/><line x1="111" y1="95" x2="109" y2="101"/><line x1="115" y1="95" x2="113" y2="101"/>
             </g>
-            <path d="M55 71 Q62 67 69 72" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-            <path d="M91 72 Q98 67 105 71" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-            <circle cx="64" cy="84" r="9.2" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
-            <circle cx="96" cy="84" r="9.2" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <path d="M55 71 Q62 67 69 72" stroke="#5A3828" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M91 72 Q98 67 105 71" stroke="#5A3828" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <circle cx="64" cy="84" r="9.4" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.3"/>
+            <circle cx="96" cy="84" r="9.4" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.3"/>
             <g class="av-panic-pupils">
               <circle cx="64" cy="84" r="2.7" fill="#3B251E"/>
               <circle cx="62.6" cy="82.4" r="1.1" fill="#FFFFFF"/>
@@ -2675,20 +2689,34 @@ service cloud.firestore {
             </g>
           </g>
 
-          <!-- 2) DERP: Blank o_o chibi circles + tiny helpless mouth + sweatdrop -->
+          <!-- 2) DIZZY (หน้าตาลายมึนหัว @_@ ตาหมุนติ้ว + ปากหยักตอนโดนเขย่า) -->
+          <g class="av-face-variant av-face-dizzy">
+            <circle cx="64" cy="84" r="9.2" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <circle cx="96" cy="84" r="9.2" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
+            <g class="av-dizzy-spin-l" fill="none" stroke="#5A3828" stroke-width="2" stroke-linecap="round">
+              <path d="M64 84 m-1 0 a1.5 1.5 0 1 0 3 0 a3.5 3.5 0 1 0 -7 0 a5.5 5.5 0 1 0 11 0"/>
+            </g>
+            <g class="av-dizzy-spin-r" fill="none" stroke="#5A3828" stroke-width="2" stroke-linecap="round">
+              <path d="M96 84 m-1 0 a1.5 1.5 0 1 0 3 0 a3.5 3.5 0 1 0 -7 0 a5.5 5.5 0 1 0 11 0"/>
+            </g>
+            <path d="M73 97 Q76.5 94 80 97 Q83.5 100 87 97" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+            <text x="108" y="69" font-size="13" fill="#FFB703">✦</text>
+          </g>
+
+          <!-- 3) DERP (หน้าเอ๋อเหรอ o_o ตากลมเล็ก + เหงื่อตก) -->
           <g class="av-face-variant av-face-derp">
             <line x1="59" y1="73" x2="66" y2="73" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
             <line x1="94" y1="73" x2="101" y2="73" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
             <circle cx="64" cy="85" r="5.6" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
             <circle cx="96" cy="85" r="5.6" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.2"/>
-            <ellipse cx="80" cy="96.5" rx="2.6" ry="1.8" fill="#5A3828"/>
+            <ellipse cx="80" cy="96.5" rx="2.7" ry="1.9" fill="#5A3828"/>
             <g class="av-sweat-drop">
               <path d="M112 63 C112 63 116.5 70 116.5 73 C116.5 75.5 114.5 77.5 112 77.5 C109.5 77.5 107.5 75.5 107.5 73 C107.5 70 112 63 112 63 Z" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1.5"/>
               <ellipse cx="110.8" cy="72" rx="1.1" ry="2.1" fill="#FFFFFF" opacity="0.9"/>
             </g>
           </g>
 
-          <!-- 3) CRY: Teary glistening puppy eyes + worried brows + trembling cry mouth -->
+          <!-- 4) CRY (หน้างอแงน้ำตาคลอ ตาปรือน้ำตาหยดแหมะ ปากเบะ) -->
           <g class="av-face-variant av-face-cry">
             <path d="M54 75 Q61 73 68 69" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
             <path d="M106 75 Q99 73 92 69" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
@@ -2698,19 +2726,16 @@ service cloud.firestore {
             <circle cx="95.5" cy="85.5" r="5.3" fill="#5A3828"/>
             <circle cx="62" cy="83" r="2.2" fill="#FFFFFF"/>
             <circle cx="93" cy="83" r="2.2" fill="#FFFFFF"/>
-            <!-- Glistening tear pools & drops -->
-            <g class="av-tears">
-              <ellipse cx="65" cy="91" rx="6.2" ry="2.8" fill="#8CE2FF" opacity="0.9"/>
-              <ellipse cx="95" cy="91" rx="6.2" ry="2.8" fill="#8CE2FF" opacity="0.9"/>
-              <circle cx="55.5" cy="93.5" r="2.6" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1"/>
-              <circle cx="104.5" cy="93.5" r="2.6" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1"/>
-            </g>
+            <ellipse cx="65" cy="91" rx="6.2" ry="2.8" fill="#8CE2FF" opacity="0.9"/>
+            <ellipse cx="95" cy="91" rx="6.2" ry="2.8" fill="#8CE2FF" opacity="0.9"/>
+            <circle cx="55.5" cy="93.5" r="2.6" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1"/>
+            <circle cx="104.5" cy="93.5" r="2.6" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1"/>
             <g class="av-panic-mouth">
               <path d="M73 97.5 Q76.5 93.5 80 96.5 Q83.5 93.5 87 97.5 Q83.5 101 80 99.5 Q76.5 101 73 97.5 Z" fill="#F2798F" stroke="#5A3828" stroke-width="1.8" stroke-linejoin="round"/>
             </g>
           </g>
 
-          <!-- 4) POUT: Grumpy-cute furrowed brows + fierce chibi glare + tiny frown -->
+          <!-- 5) POUT (หน้าบูดโมโหแก้มป่อง คิ้วขมวด ปากคว่ำ) -->
           <g class="av-face-variant av-face-pout">
             <path d="M54 71 L70 78" stroke="#5A3828" stroke-width="2.6" stroke-linecap="round"/>
             <path d="M106 71 L90 78" stroke="#5A3828" stroke-width="2.6" stroke-linecap="round"/>
@@ -2720,23 +2745,8 @@ service cloud.firestore {
             <circle cx="95.5" cy="85.5" r="4.1" fill="#4A2E25"/>
             <circle cx="63" cy="84" r="1.4" fill="#FFFFFF"/>
             <circle cx="94" cy="84" r="1.4" fill="#FFFFFF"/>
-            <!-- Tiny grumpy frown -->
             <path d="M76.5 97.5 Q80 94 83.5 97.5" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
-            <!-- Little anime anger pop mark on temple -->
             <path d="M110 62 Q112 65 109 67 M115 62 Q113 65 116 67 M110 70 Q112 68 109 67 M115 70 Q113 68 116 67" stroke="#FF5A79" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-          </g>
-
-          <!-- 5) DEADPAN: Unimpressed half-lidded eyes + tiny resigned mouth -->
-          <g class="av-face-variant av-face-deadpan">
-            <line x1="55" y1="74" x2="68" y2="75" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
-            <line x1="92" y1="75" x2="105" y2="74" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
-            <path d="M55 82 L72 82 Q71 91 63.5 91 Q56 91 55 82 Z" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.1" stroke-linejoin="round"/>
-            <path d="M88 82 L105 82 Q104 91 96.5 91 Q89 91 88 82 Z" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.1" stroke-linejoin="round"/>
-            <circle cx="64" cy="86" r="4.2" fill="#4A2E25"/>
-            <circle cx="96" cy="86" r="4.2" fill="#4A2E25"/>
-            <circle cx="62.5" cy="84.5" r="1.3" fill="#FFFFFF"/>
-            <circle cx="94.5" cy="84.5" r="1.3" fill="#FFFFFF"/>
-            <ellipse cx="80" cy="96.5" rx="3" ry="2.1" fill="#E87A90" stroke="#5A3828" stroke-width="1.6"/>
           </g>
         </g>
       `;
@@ -2836,36 +2846,20 @@ service cloud.firestore {
         headAccLayer = `<g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"><polygon points="54,42 60,18 71,32 80,14 89,32 100,18 106,42" fill="#FFE066"/><circle cx="80" cy="34" r="3.5" fill="#FF758F" stroke="none"/></g>`;
       }
 
-      const collarTuftLayer = fullBody ? `
-        <g class="av-collar-tuft">
-          <!-- Pulled-up back collar fabric pinched right behind her neck/shoulder -->
-          <path d="M90 120 C97 106 104 96 111 92 C118 96 119 107 110 121 Z" fill="${ot.top}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
-          <path d="M104 98 Q108 107 104 117" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.65"/>
-        </g>` : '';
-      const grabHandLayer = fullBody ? `
-        <g class="av-grab-hand">
-          <!-- Stylized anime hand reaching down from top-right, pinching the back of her collar -->
-          <g stroke="${INK}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-            <!-- Wrist & forearm entering cleanly from upper-right -->
-            <path d="M128 -18 L156 -8 L142 54 C140 62 135 72 126 78 L108 86 L101 74 L118 46 Z" fill="#FFE6D5"/>
-            <!-- Soft warm shading along wrist/palm -->
-            <path d="M136 -14 L152 -8 L138 52 C136 60 132 68 124 74 L118 68 C126 62 130 52 132 42 Z" fill="#F8CEB8" stroke="none"/>
-            <!-- Curled middle, ring & pinky fingers along the right side of the hand -->
-            <path d="M142 50 C150 56 148 67 139 71 C134 73 128 71 126 66" fill="#FFE6D5"/>
-            <path d="M137 64 C144 69 142 79 133 82 C128 84 122 81 120 76" fill="#FFE6D5"/>
-            <path d="M130 75 C135 79 133 88 125 90 C120 91 115 88 114 84" fill="#FFE6D5"/>
-            <!-- Index finger & thumb pinching tightly onto the pulled collar fold at (98, 92) -->
-            <path d="M116 66 C108 72 100 81 96 90 C94 95 101 98 106 94 C112 89 118 82 124 76" fill="#FFE6D5"/>
-            <path d="M107 60 C100 68 95 79 94 87 C94 92 100 94 104 89 C108 83 113 76 117 69" fill="#FFDFCA"/>
-          </g>
-          <!-- Little comic tug/sparkle lines around the pinch -->
-          <g stroke="#FF7597" stroke-width="2" stroke-linecap="round" opacity="0.85">
-            <line x1="112" y1="98" x2="119" y2="102"/>
-            <line x1="116" y1="91" x2="123" y2="92"/>
+      const collarPinchLayer = fullBody ? `
+        <g class="av-collar-pinch">
+          <path d="M70 116 Q80 96 90 116 Z" fill="${ot.top}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="80" y1="16" x2="80" y2="38" stroke="#FF7597" stroke-width="2.4" stroke-dasharray="3.5 3.5" stroke-linecap="round" opacity="0.85"/>
+          <g transform="translate(80, 12)">
+            <ellipse cx="0" cy="0" rx="13" ry="8" fill="#FFF0E6" stroke="${INK}" stroke-width="2.2"/>
+            <path d="M-7 -2 C-5 3 -1 4 0 0 C1 4 5 3 7 -2" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+            <line x1="-18" y1="-4" x2="-24" y2="-8" stroke="#FF7597" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="18" y1="-4" x2="24" y2="-8" stroke="#FF7597" stroke-width="2.2" stroke-linecap="round"/>
+            <line x1="0" y1="-12" x2="0" y2="-18" stroke="#FFB703" stroke-width="2.2" stroke-linecap="round"/>
           </g>
         </g>` : '';
       const vb = fullBody ? '0 0 160 226' : '0 0 160 160';
-      return `<svg viewBox="${vb}" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">${defs}${bgLayer}${groundShadow}${grabHandLayer}<g class="av-rig"><g filter="url(#${uid}_soft3d)">${backLayer}</g>${collarTuftLayer}<g filter="url(#${uid}_drop3d)">${bodyLayer}</g><g filter="url(#${uid}_soft3d)">${neckLayer}</g><g class="av-head"><g filter="url(#${uid}_drop3d)">${headLayer}</g><g filter="url(#${uid}_soft3d)">${frontHair}</g>${faceLayer}<g filter="url(#${uid}_drop3d)">${headAccLayer}</g></g></g></svg>`;
+      return `<svg viewBox="${vb}" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">${defs}${bgLayer}${groundShadow}<g class="av-rig"><g filter="url(#${uid}_soft3d)">${backLayer}</g>${collarPinchLayer}<g filter="url(#${uid}_drop3d)">${bodyLayer}</g><g filter="url(#${uid}_soft3d)">${neckLayer}</g><g class="av-head"><g filter="url(#${uid}_drop3d)">${headLayer}</g><g filter="url(#${uid}_soft3d)">${frontHair}</g>${faceLayer}<g filter="url(#${uid}_drop3d)">${headAccLayer}</g></g></g></svg>`;
     }
 
     function getStudioDisplayCfg() {
@@ -6153,15 +6147,13 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
       let lastFrameTs = 0;
       let landTimer = null;
 
-      const liftedMoods = [
-        { cls: 'lift-face-shock', msg: 'ว้ายยย! หิ้วคอเสื้อหนูทำไมคะ!! 😱' },
-        { cls: 'lift-face-derp', msg: 'เอ๋... นี่หนูโดนหิ้วห้อยต่องแต่งอยู่เหรอคะ...? 😶💦' },
-        { cls: 'lift-face-cry', msg: 'แงงง อย่าหิ้วหนูแบบนี้นะ ขาลอยแล้ววว! 😭' },
-        { cls: 'lift-face-pout', msg: 'ฮึ่ม! ปล่อยหนูลงเดี๋ยวนี้เลยนะ! 😠' },
-        { cls: 'lift-face-deadpan', msg: 'เอาที่สบายใจเลยค่ะ... ยอมให้หิ้วก็ได้ 😑' }
+      const liftedPhrases = [
+        'ว้ายยย! หิ้วคอเสื้อหนูทำไมคะ!! 😱',
+        'เหวอออ ขาหนูลอยต่องแต่งแล้วค่าา! 💦',
+        'อ๊ากก อย่าแกว่งแรงสิคะ เดี๋ยวเวียนหัว! 😵‍💫',
+        'ช่วยด้วยยย โดนหิ้วเหมือนลูกแมวเลย! 🐱💦',
+        'ปล่อยหนูลงน้าาาา! 🙈'
       ];
-      const ALL_LIFT_FACE_CLASSES = liftedMoods.map(m => m.cls);
-      let lastLiftMoodIdx = -1;
       const landedPhrases = [
         'ฟู่ววว รอดแล้ว! มึนหัวนิดหน่อยแต่ไหวค่ะ! 😵‍💫✨',
         'วางหนูลงนุ่มๆ แบบนี้ค่อยยังชั่วหน่อยค่ะ! 💕',
@@ -6264,28 +6256,106 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
         }
       }
 
+      const LIFT_FACE_LIST = ['lift-face-shock', 'lift-face-dizzy', 'lift-face-derp', 'lift-face-cry', 'lift-face-pout'];
+      const shakePhrases = [
+        'ว้ายยย! อย่าเขย่าแรงสิคะ มึนหัวตึ้บแล้ววว! 😵‍💫💫',
+        'อ๊ากก ตาลายหมดแล้วค่าาา หยุดเขย่าน้าา! 🌀😱',
+        'เหวอออ หัวหมุนติ้วเป็นลูกข่างเลยค่ะ! 💫💦',
+        'แงงง อย่าเขย่าหนูเหมือนกระปุกออมสินสิคะ! 😭'
+      ];
+      let faceCycleTimer = null;
+      let curFaceIdx = -1;
+      let lastDirX = 0;
+      let shakeFlipTimes = [];
+      let lastShakeSfxTs = 0;
+
+      function setRandomLiftFace(preferCls = '') {
+        bodyEl.classList.remove(...LIFT_FACE_LIST);
+        let chosen = preferCls;
+        if (!chosen) {
+          let nextIdx = Math.floor(Math.random() * LIFT_FACE_LIST.length);
+          if (nextIdx === curFaceIdx) nextIdx = (nextIdx + 1) % LIFT_FACE_LIST.length;
+          curFaceIdx = nextIdx;
+          chosen = LIFT_FACE_LIST[nextIdx];
+        } else {
+          curFaceIdx = LIFT_FACE_LIST.indexOf(chosen);
+        }
+        bodyEl.classList.add(chosen);
+      }
+
+      function playShakeSfx() {
+        if (!state.soundOn) return;
+        try {
+          const ctx = ensureAudioCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          // Cute anime wobbly dizzy squeak ("ว้ายยย!" vibrato chime)
+          const osc = ctx.createOscillator();
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(760, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.11);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.28);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.38);
+
+          lfo.type = 'sine';
+          lfo.frequency.setValueAtTime(22, now);
+          lfoGain.gain.setValueAtTime(85, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.14, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          lfo.start(now);
+          osc.stop(now + 0.44);
+          lfo.stop(now + 0.44);
+        } catch (err) {}
+      }
+
+      function triggerShakeReaction() {
+        const now = performance.now();
+        if (now - lastShakeSfxTs < 780) return;
+        lastShakeSfxTs = now;
+        playShakeSfx();
+        setRandomLiftFace(Math.random() < 0.65 ? 'lift-face-dizzy' : 'lift-face-shock');
+        const msg = shakePhrases[Math.floor(Math.random() * shakePhrases.length)];
+        showQuickFloatingBubble(msg, 3000);
+      }
+
       function enterLiftedMode() {
         if (isLifted) return;
         isLifted = true;
         clearTimeout(landTimer);
-        // Pick a fresh funny dangling expression every time she is picked up
-        let idx = Math.floor(Math.random() * liftedMoods.length);
-        if (idx === lastLiftMoodIdx) idx = (idx + 1) % liftedMoods.length;
-        lastLiftMoodIdx = idx;
-        const mood = liftedMoods[idx];
-
-        bodyEl.classList.remove('avatar-landing', 'mascot-jump', 'avatar-talking', 'avatar-dancing', ...ALL_LIFT_FACE_CLASSES);
-        bodyEl.classList.add('avatar-lifted', mood.cls);
+        clearInterval(faceCycleTimer);
+        shakeFlipTimes = [];
+        lastDirX = 0;
+        bodyEl.classList.remove('avatar-landing', 'mascot-jump', 'avatar-talking', 'avatar-dancing');
+        bodyEl.classList.add('avatar-lifted');
+        setRandomLiftFace();
+        // Keep randomly switching funny faces while dangling!
+        faceCycleTimer = setInterval(() => {
+          if (isLifted) setRandomLiftFace();
+        }, 1050);
         if (hideBtn) hideBtn.classList.add('opacity-0', 'pointer-events-none');
         playLiftSfx(false);
-        showQuickFloatingBubble(mood.msg, 4500);
+        const msg = liftedPhrases[Math.floor(Math.random() * liftedPhrases.length)];
+        showQuickFloatingBubble(msg, 4500);
         startPendulumLoop();
       }
 
       function exitLiftedMode() {
         if (!isLifted) return;
         isLifted = false;
-        bodyEl.classList.remove('avatar-lifted', ...ALL_LIFT_FACE_CLASSES);
+        clearInterval(faceCycleTimer);
+        faceCycleTimer = null;
+        bodyEl.classList.remove('avatar-lifted', ...LIFT_FACE_LIST);
         bodyEl.classList.remove('avatar-landing');
         void bodyEl.offsetWidth;
         bodyEl.classList.add('avatar-landing');
@@ -6360,6 +6430,19 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
           targetVy = targetVy * 0.5 + Math.max(-1000, Math.min(1000, instVy)) * 0.5;
           // Kick pendulum velocity slightly on sharp direction changes
           pendVel += Math.max(-180, Math.min(180, stepX * 3.4));
+          // Detect rapid left-right shaking to trigger dizzy face + cute wobbly sound!
+          if (Math.abs(stepX) >= 7) {
+            const dir = stepX > 0 ? 1 : -1;
+            if (lastDirX && dir !== lastDirX) {
+              shakeFlipTimes.push(now);
+              shakeFlipTimes = shakeFlipTimes.filter(t => now - t < 550);
+              if (shakeFlipTimes.length >= 2) {
+                triggerShakeReaction();
+                shakeFlipTimes = [];
+              }
+            }
+            lastDirX = dir;
+          }
         }
         const pos = clampToViewport(origLeft + dx, origTop + dy);
         widget.style.left = pos.left + 'px';
@@ -6502,9 +6585,10 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
         unlockedStickers: state.unlockedStickers,
         speedBonusSec: state.speedBonusSec
       };
-      // Firestore document size safety guard (~820KB)
-      if (JSON.stringify(base).length > 820000) {
-        base.savedQuizzes = quizzes.map((qz, idx) => idx < 12 ? qz : ({
+      // Firestore 1MB per-document safety guard: progressively trim embedded images from oldest quizzes if > 780KB
+      for (const keepCount of [12, 6, 3, 1, 0]) {
+        if (JSON.stringify(base).length <= 780000) break;
+        base.savedQuizzes = quizzes.map((qz, idx) => idx < keepCount ? qz : ({
           ...qz,
           questions: (qz.questions || []).map(q => { const c = { ...q }; delete c.image; return c; })
         }));
@@ -6512,13 +6596,35 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
       return base;
     }
 
-    function applySyncPayload(bundle) {
+    function applySyncPayload(bundle, mergeMode = false) {
       if (!bundle || typeof bundle !== 'object') return;
       _isApplyingCloudData = true;
       try {
-        if (Array.isArray(bundle.savedQuizzes)) state.savedQuizzes = bundle.savedQuizzes;
+        if (Array.isArray(bundle.savedQuizzes)) {
+          if (mergeMode) {
+            const byId = new Map();
+            // Keep remote quizzes first, then overlay/preserve any local quizzes not yet on cloud
+            bundle.savedQuizzes.forEach(qz => { if (qz && qz.id) byId.set(qz.id, qz); });
+            (state.savedQuizzes || []).forEach(qz => {
+              if (!qz || !qz.id) return;
+              const existing = byId.get(qz.id);
+              if (!existing) {
+                byId.set(qz.id, qz);
+              } else {
+                const localTs = Number(qz.updatedAt || qz.createdAt || 0);
+                const remTs = Number(existing.updatedAt || existing.createdAt || 0);
+                if (localTs >= remTs) byId.set(qz.id, qz);
+              }
+            });
+            state.savedQuizzes = Array.from(byId.values())
+              .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+              .slice(0, 60);
+          } else {
+            state.savedQuizzes = bundle.savedQuizzes;
+          }
+        }
         if (Array.isArray(bundle.customSubjects)) state.customSubjects = bundle.customSubjects;
-        if (typeof bundle.coins === 'number') state.coins = bundle.coins;
+        if (typeof bundle.coins === 'number') state.coins = mergeMode ? Math.max(state.coins || 0, bundle.coins) : bundle.coins;
         if (bundle.avatar && typeof bundle.avatar === 'object') state.avatar = normalizeAvatarObj({ ...state.avatar, ...bundle.avatar });
         if (Array.isArray(bundle.ownedItems)) state.ownedItems = [...new Set([...FREE_STARTER_IDS, ...bundle.ownedItems])];
         if (Array.isArray(bundle.unlockedStickers)) state.unlockedStickers = [...new Set(bundle.unlockedStickers)];
@@ -6645,10 +6751,19 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
           return { ok: true, exists: true, skipped: true };
         }
 
-        applySyncPayload(bundle);
-        cfg.lastSyncedAt = remoteUpdatedAt || Date.now();
+        const localCountBefore = (state.savedQuizzes || []).length;
+        const remoteCount = Array.isArray(bundle.savedQuizzes) ? bundle.savedQuizzes.length : 0;
+        const localTs = getLocalUpdatedAt();
+        // If auto-pulling (silent), use safe smart-merge so newly created local quizzes are NEVER wiped out by an older/empty cloud doc!
+        const shouldMerge = silent || (localCountBefore > 0 && remoteCount === 0) || (localTs > remoteUpdatedAt);
+        applySyncPayload(bundle, shouldMerge);
+        cfg.lastSyncedAt = Math.max(remoteUpdatedAt || 0, Date.now());
         saveFirebaseConfig(cfg);
         setNavSyncState('connected');
+        // If local had quizzes that weren't on cloud yet, push the merged result right back up!
+        if (shouldMerge && state.savedQuizzes.length > remoteCount) {
+          pushToFirebase(true).catch(() => {});
+        }
         if (!silent) {
           updateSyncStatusUI(`✅ ดึงข้อมูลจาก Firebase สำเร็จ! (${state.savedQuizzes.length} ชุดข้อสอบ, 🪙 ${state.coins} แต้ม)`, 'success');
           showToast('ดึงข้อมูลจาก Cloud สำเร็จ! ☁️', 'success');
