@@ -344,7 +344,11 @@
     .avatar-lifted.lift-face-dizzy .av-face-dizzy,
     .avatar-lifted.lift-face-derp .av-face-derp,
     .avatar-lifted.lift-face-cry .av-face-cry,
-    .avatar-lifted.lift-face-pout .av-face-pout {
+    .avatar-lifted.lift-face-pout .av-face-pout,
+    .avatar-lifted.lift-face-deadpan .av-face-deadpan,
+    .avatar-lifted.lift-face-xd .av-face-xd,
+    .avatar-lifted.lift-face-sparkle .av-face-sparkle,
+    .avatar-lifted.lift-face-sweat .av-face-sweat {
       opacity: 1 !important;
     }
     .avatar-lifted .av-dizzy-spin-l {
@@ -1578,60 +1582,60 @@ service cloud.firestore {
       eyes: [
         { id: 'button', name: 'ตาเม็ดกระดุมจิบิ', icon: '🥹', price: 0 },
         { id: 'wink', name: 'ตาขยิบข้างเดียว', icon: '😉', price: 0 },
-        { id: 'happy', name: 'ตาหยีหัวเราะสดใส', icon: '😄', price: 60 },
-        { id: 'sparkle', name: 'ตาโตวิบวับ 2 ดวง', icon: '✨', price: 60 },
-        { id: 'star', name: 'ตาดวงดาวเป็นประกาย', icon: '🤩', price: 70 },
-        { id: 'heart', name: 'ตาหัวใจอินเลิฟ', icon: '😍', price: 70 },
-        { id: 'cat_eye', name: 'ตาแมวเหมียวซนๆ', icon: '😼', price: 80 },
-        { id: 'sleepy', name: 'ตาง่วงนอนละมุน', icon: '😌', price: 80 },
-        { id: 'spiral', name: 'ตาหมุนติ้วมึนงง', icon: '😵‍💫', price: 90, funny: true },
-        { id: 'cute_blue', name: 'ตาสีฟ้าท้องฟ้า', icon: '🩵', price: 90 },
-        { id: 'cute_pink', name: 'ตาสีชมพูซากุระ', icon: '🌸', price: 100 },
-        { id: 'money', name: 'ตาเหรียญทองวิบวับ', icon: '🤑', price: 100, funny: true }
+        { id: 'happy', name: 'ตาหยีหัวเราะสดใส', icon: '😄', price: 0 },
+        { id: 'sparkle', name: 'ตาโตวิบวับ 2 ดวง', icon: '✨', price: 0 },
+        { id: 'star', name: 'ตาดวงดาวเป็นประกาย', icon: '🤩', price: 0 },
+        { id: 'heart', name: 'ตาหัวใจอินเลิฟ', icon: '😍', price: 0 },
+        { id: 'cat_eye', name: 'ตาแมวเหมียวซนๆ', icon: '😼', price: 0 },
+        { id: 'sleepy', name: 'ตาง่วงนอนละมุน', icon: '😌', price: 0 },
+        { id: 'spiral', name: 'ตาหมุนติ้วมึนงง', icon: '😵‍💫', price: 0, funny: true },
+        { id: 'cute_blue', name: 'ตาสีฟ้าท้องฟ้า', icon: '🩵', price: 0 },
+        { id: 'cute_pink', name: 'ตาสีชมพูซากุระ', icon: '🌸', price: 0 },
+        { id: 'money', name: 'ตาเหรียญทองวิบวับ', icon: '🤑', price: 0, funny: true }
       ],
       hair: [
         { id: 'bob', name: 'บ๊อบน่ารัก', icon: '👧', price: 0 },
-        { id: 'kiki', name: 'บ๊อบแม่มดน้อย', icon: '🧹', price: 60 },
-        { id: 'spiky', name: 'ทรงตั้งซนๆ', icon: '👦', price: 70 },
-        { id: 'bowl', name: 'เห็ดน้อยนุ่มฟู', icon: '🍄', price: 70 },
-        { id: 'pigtails', name: 'แกละสองข้าง', icon: '🎀', price: 70 },
-        { id: 'ponytail', name: 'หางม้าสูงสดใส', icon: '🐴', price: 80 },
-        { id: 'sideponytail', name: 'หางม้าเอียงข้าง', icon: '🌸', price: 80 },
-        { id: 'buns', name: 'จุกซาลาเปาคู่', icon: '🍡', price: 80 },
-        { id: 'topbun', name: 'มวยผมนุ่มฟู', icon: '🍩', price: 90 },
-        { id: 'braids', name: 'เปียคู่ทุ่งหญ้า', icon: '🌾', price: 90 },
-        { id: 'singlebraid', name: 'เปียข้างอ่อนหวาน', icon: '🌿', price: 90 },
-        { id: 'longstraight', name: 'ผมยาวตรงสลวย', icon: '✨', price: 100 },
+        { id: 'kiki', name: 'บ๊อบแม่มดน้อย', icon: '🧹', price: 0 },
+        { id: 'spiky', name: 'ทรงตั้งซนๆ', icon: '👦', price: 0 },
+        { id: 'bowl', name: 'เห็ดน้อยนุ่มฟู', icon: '🍄', price: 0 },
+        { id: 'pigtails', name: 'แกละสองข้าง', icon: '🎀', price: 0 },
+        { id: 'ponytail', name: 'หางม้าสูงสดใส', icon: '🐴', price: 0 },
+        { id: 'sideponytail', name: 'หางม้าเอียงข้าง', icon: '🌸', price: 0 },
+        { id: 'buns', name: 'จุกซาลาเปาคู่', icon: '🍡', price: 0 },
+        { id: 'topbun', name: 'มวยผมนุ่มฟู', icon: '🍩', price: 0 },
+        { id: 'braids', name: 'เปียคู่ทุ่งหญ้า', icon: '🌾', price: 0 },
+        { id: 'singlebraid', name: 'เปียข้างอ่อนหวาน', icon: '🌿', price: 0 },
+        { id: 'longstraight', name: 'ผมยาวตรงสลวย', icon: '✨', price: 0 },
         { id: 'longwave', name: 'ผมยาวลอนคลื่น', icon: '🌊', price: 0 },
-        { id: 'fluffy', name: 'ผมฟูปุยเมฆ', icon: '☁️', price: 110 },
-        { id: 'wolfcut', name: 'วูล์ฟคัตสุดเท่', icon: '🐺', price: 110 },
-        { id: 'curls', name: 'ลอนตุ๊กตาน่ารัก', icon: '🧸', price: 110 },
-        { id: 'hime', name: 'ทรงฮิเมะเจ้าหญิง', icon: '🏯', price: 120 },
-        { id: 'halfup', name: 'มัดครึ่งหัวละมุน', icon: '🌷', price: 120 },
-        { id: 'twintailslong', name: 'ทวินเทลยาวพริ้ว', icon: '💫', price: 130 },
-        { id: 'howl', name: 'ผมพริ้วเจ้าชาย', icon: '🏰', price: 140 }
+        { id: 'fluffy', name: 'ผมฟูปุยเมฆ', icon: '☁️', price: 0 },
+        { id: 'wolfcut', name: 'วูล์ฟคัตสุดเท่', icon: '🐺', price: 0 },
+        { id: 'curls', name: 'ลอนตุ๊กตาน่ารัก', icon: '🧸', price: 0 },
+        { id: 'hime', name: 'ทรงฮิเมะเจ้าหญิง', icon: '🏯', price: 0 },
+        { id: 'halfup', name: 'มัดครึ่งหัวละมุน', icon: '🌷', price: 0 },
+        { id: 'twintailslong', name: 'ทวินเทลยาวพริ้ว', icon: '💫', price: 0 },
+        { id: 'howl', name: 'ผมพริ้วเจ้าชาย', icon: '🏰', price: 0 }
       ],
       hairColor: [
         { id: '#5A3E36', name: 'น้ำตาลช็อกโก้', icon: '🟤', price: 0 },
-        { id: '#2B2D42', name: 'ดำขลับยามค่ำ', icon: '⚫', price: 60 },
+        { id: '#2B2D42', name: 'ดำขลับยามค่ำ', icon: '⚫', price: 0 },
         { id: '#7A5949', name: 'น้ำตาลชานมจิบิ', icon: '🧋', price: 0 },
-        { id: '#A97142', name: 'คาราเมลอุ่น', icon: '🍯', price: 70 },
-        { id: '#D4A359', name: 'ทองน้ำผึ้ง', icon: '🌻', price: 70 },
-        { id: '#E07A5F', name: 'ส้มพีชละมุน', icon: '🟠', price: 70 },
-        { id: '#C84B31', name: 'แดงเมเปิล', icon: '🍁', price: 80 },
-        { id: '#FF8FAB', name: 'ชมพูซากุระ', icon: '🌸', price: 80 },
-        { id: '#E05780', name: 'ชมพูเบอร์รี', icon: '🍓', price: 80 },
-        { id: '#9B72CF', name: 'ม่วงลาเวนเดอร์', icon: '🟣', price: 90 },
-        { id: '#5E548E', name: 'ม่วงพลัมราตรี', icon: '🍇', price: 90 },
-        { id: '#4A7C59', name: 'เขียวมัทฉะ', icon: '🌿', price: 90 },
-        { id: '#2EC4B6', name: 'เขียวมิ้นต์ทะเล', icon: '🩵', price: 100 },
-        { id: '#56CFE1', name: 'ฟ้าท้องฟ้าสดใส', icon: '☁️', price: 100 },
-        { id: '#3A6EA5', name: 'น้ำเงินทะเลลึก', icon: '🌊', price: 110 },
-        { id: '#F4C95D', name: 'บลอนด์ทานตะวัน', icon: '⭐', price: 110 },
-        { id: '#C9B8A3', name: 'ชานมไข่มุก', icon: '🧋', price: 110 },
-        { id: '#B8C5D6', name: 'เงินประกายหมอก', icon: '🌫️', price: 120 },
-        { id: '#F7E3AF', name: 'ครีมวานิลลา', icon: '🍦', price: 130 },
-        { id: '#7209B7', name: 'ม่วงเวทมนตร์', icon: '🔮', price: 140 }
+        { id: '#A97142', name: 'คาราเมลอุ่น', icon: '🍯', price: 0 },
+        { id: '#D4A359', name: 'ทองน้ำผึ้ง', icon: '🌻', price: 0 },
+        { id: '#E07A5F', name: 'ส้มพีชละมุน', icon: '🟠', price: 0 },
+        { id: '#C84B31', name: 'แดงเมเปิล', icon: '🍁', price: 0 },
+        { id: '#FF8FAB', name: 'ชมพูซากุระ', icon: '🌸', price: 0 },
+        { id: '#E05780', name: 'ชมพูเบอร์รี', icon: '🍓', price: 0 },
+        { id: '#9B72CF', name: 'ม่วงลาเวนเดอร์', icon: '🟣', price: 0 },
+        { id: '#5E548E', name: 'ม่วงพลัมราตรี', icon: '🍇', price: 0 },
+        { id: '#4A7C59', name: 'เขียวมัทฉะ', icon: '🌿', price: 0 },
+        { id: '#2EC4B6', name: 'เขียวมิ้นต์ทะเล', icon: '🩵', price: 0 },
+        { id: '#56CFE1', name: 'ฟ้าท้องฟ้าสดใส', icon: '☁️', price: 0 },
+        { id: '#3A6EA5', name: 'น้ำเงินทะเลลึก', icon: '🌊', price: 0 },
+        { id: '#F4C95D', name: 'บลอนด์ทานตะวัน', icon: '⭐', price: 0 },
+        { id: '#C9B8A3', name: 'ชานมไข่มุก', icon: '🧋', price: 0 },
+        { id: '#B8C5D6', name: 'เงินประกายหมอก', icon: '🌫️', price: 0 },
+        { id: '#F7E3AF', name: 'ครีมวานิลลา', icon: '🍦', price: 0 },
+        { id: '#7209B7', name: 'ม่วงเวทมนตร์', icon: '🔮', price: 0 }
       ],
       // SLOT 1: TOP OF HEAD (20 items — pretty & hilarious!)
       headAcc: [
@@ -1715,7 +1719,7 @@ service cloud.firestore {
       ]
     };
 
-    const FREE_STARTER_IDS = ['longwave', 'bob', '#7A5949', '#5A3E36', 'school', 'button', 'wink', 'head_none', 'face_none', 'neck_none', 'back_none'];
+    const FREE_STARTER_IDS = Object.values(AVATAR_ITEMS).flat().filter(it => Number(it.price || 0) === 0).map(it => it.id);
 
     const state = {
       activeTab: 'menu',
@@ -2747,6 +2751,49 @@ service cloud.firestore {
             <circle cx="94" cy="84" r="1.4" fill="#FFFFFF"/>
             <path d="M76.5 97.5 Q80 94 83.5 97.5" stroke="#5A3828" stroke-width="2.3" fill="none" stroke-linecap="round"/>
             <path d="M110 62 Q112 65 109 67 M115 62 Q113 65 116 67 M110 70 Q112 68 109 67 M115 70 Q113 68 116 67" stroke="#FF5A79" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+
+          <!-- 6) DEADPAN (หน้าเบื่อโลก/ยอมจำนน -_- ตาปรือครึ่งเดียว ปากจู๋) -->
+          <g class="av-face-variant av-face-deadpan">
+            <line x1="55" y1="74" x2="68" y2="75" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
+            <line x1="92" y1="75" x2="105" y2="74" stroke="#5A3828" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M55 82 L72 82 Q71 91 63.5 91 Q56 91 55 82 Z" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.1" stroke-linejoin="round"/>
+            <path d="M88 82 L105 82 Q104 91 96.5 91 Q89 91 88 82 Z" fill="#FFFFFF" stroke="#5A3828" stroke-width="2.1" stroke-linejoin="round"/>
+            <circle cx="64" cy="86" r="4.2" fill="#4A2E25"/>
+            <circle cx="96" cy="86" r="4.2" fill="#4A2E25"/>
+            <circle cx="62.5" cy="84.5" r="1.3" fill="#FFFFFF"/>
+            <circle cx="94.5" cy="84.5" r="1.3" fill="#FFFFFF"/>
+            <ellipse cx="80" cy="96.5" rx="3" ry="2.1" fill="#E87A90" stroke="#5A3828" stroke-width="1.6"/>
+          </g>
+
+          <!-- 7) XD (หน้าหลับตาปี๋ > < ร้องว้ายแก้มแดง) -->
+          <g class="av-face-variant av-face-xd">
+            <path d="M56 79 L69 85 L56 91" stroke="#5A3828" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M104 79 L91 85 L104 91" stroke="#5A3828" stroke-width="2.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="av-panic-mouth">
+              <path d="M72 94 Q80 91 88 94 Q87 103 80 103 Q73 103 72 94 Z" fill="#E85D75" stroke="#5A3828" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M75.5 100.5 Q80 97.5 84.5 100.5" fill="#FF9EB0" stroke="none"/>
+            </g>
+          </g>
+
+          <!-- 8) SPARKLE (หน้าสนุกตื่นเต้น ★_★ ชอบให้พาเหาะ!) -->
+          <g class="av-face-variant av-face-sparkle">
+            <polygon points="64,74 66.8,80.5 73.5,81 68.3,85.5 70,92 64,88.3 58,92 59.7,85.5 54.5,81 61.2,80.5" fill="#FFB703" stroke="#5A3828" stroke-width="1.8" stroke-linejoin="round"/>
+            <polygon points="96,74 98.8,80.5 105.5,81 100.3,85.5 102,92 96,88.3 90,92 91.7,85.5 86.5,81 93.2,80.5" fill="#FFB703" stroke="#5A3828" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="62" cy="81.5" r="1.5" fill="#FFFFFF"/>
+            <circle cx="94" cy="81.5" r="1.5" fill="#FFFFFF"/>
+            <path d="M74 94 Q80 102 86 94 Z" fill="#FF758F" stroke="#5A3828" stroke-width="1.9" stroke-linejoin="round"/>
+          </g>
+
+          <!-- 9) SWEAT (หน้ายิ้มแห้งเจื่อนๆ ^^; เหงื่อตกเม็ดโต) -->
+          <g class="av-face-variant av-face-sweat">
+            <path d="M56 86 Q63 77 70 86" stroke="#5A3828" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M90 86 Q97 77 104 86" stroke="#5A3828" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M74 96 Q77 98.5 80 96 Q83 98.5 86 96" stroke="#5A3828" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <g class="av-sweat-drop">
+              <path d="M113 60 C113 60 119 69 119 73 C119 76.5 116.5 79 113 79 C109.5 79 107 76.5 107 73 C107 69 113 60 113 60 Z" fill="#67D8FF" stroke="#2D7DA8" stroke-width="1.6" stroke-linejoin="round"/>
+              <ellipse cx="111.5" cy="71.5" rx="1.4" ry="2.7" fill="#FFFFFF" opacity="0.9"/>
+            </g>
           </g>
         </g>
       `;
@@ -6256,31 +6303,34 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
         }
       }
 
-      const LIFT_FACE_LIST = ['lift-face-shock', 'lift-face-dizzy', 'lift-face-derp', 'lift-face-cry', 'lift-face-pout'];
+      const LIFT_MOODS = [
+        { cls: 'lift-face-shock', msg: 'ว้ายยย! หิ้วคอเสื้อหนูทำไมคะ!! 😱' },
+        { cls: 'lift-face-dizzy', msg: 'เหวอออ แกว่งไปแกว่งมาตาลายแล้วค่า! 😵‍💫' },
+        { cls: 'lift-face-derp', msg: 'เอ๋... นี่หนูโดนหิ้วห้อยต่องแต่งอยู่เหรอคะ...? 😶💦' },
+        { cls: 'lift-face-cry', msg: 'แงงง อย่าหิ้วหนูแบบนี้นะ ขาลอยแล้ววว! 😭' },
+        { cls: 'lift-face-pout', msg: 'ฮึ่ม! ปล่อยหนูลงเดี๋ยวนี้เลยนะ! 😠' },
+        { cls: 'lift-face-deadpan', msg: 'เอาที่สบายใจเลยค่ะ... ยอมให้หิ้วก็ได้ 😑' },
+        { cls: 'lift-face-xd', msg: 'กรี๊ดดด หลับตาปี๋แล้ววว กลัวความสูงค่า! ><' },
+        { cls: 'lift-face-sparkle', msg: 'ว้าววว! เหมือนกำลังเหาะได้เลย สนุกจัง! ✨★' },
+        { cls: 'lift-face-sweat', msg: 'แหะ ๆ ค่อย ๆ พาหนูไปวางน้าาา ^^; 💦' }
+      ];
+      const LIFT_FACE_LIST = LIFT_MOODS.map(m => m.cls);
       const shakePhrases = [
         'ว้ายยย! อย่าเขย่าแรงสิคะ มึนหัวตึ้บแล้ววว! 😵‍💫💫',
         'อ๊ากก ตาลายหมดแล้วค่าาา หยุดเขย่าน้าา! 🌀😱',
         'เหวอออ หัวหมุนติ้วเป็นลูกข่างเลยค่ะ! 💫💦',
         'แงงง อย่าเขย่าหนูเหมือนกระปุกออมสินสิคะ! 😭'
       ];
-      let faceCycleTimer = null;
       let curFaceIdx = -1;
       let lastDirX = 0;
       let shakeFlipTimes = [];
       let lastShakeSfxTs = 0;
 
-      function setRandomLiftFace(preferCls = '') {
-        bodyEl.classList.remove(...LIFT_FACE_LIST);
-        let chosen = preferCls;
-        if (!chosen) {
-          let nextIdx = Math.floor(Math.random() * LIFT_FACE_LIST.length);
-          if (nextIdx === curFaceIdx) nextIdx = (nextIdx + 1) % LIFT_FACE_LIST.length;
-          curFaceIdx = nextIdx;
-          chosen = LIFT_FACE_LIST[nextIdx];
-        } else {
-          curFaceIdx = LIFT_FACE_LIST.indexOf(chosen);
-        }
-        bodyEl.classList.add(chosen);
+      function pickNextLiftMood() {
+        let nextIdx = Math.floor(Math.random() * LIFT_MOODS.length);
+        if (nextIdx === curFaceIdx) nextIdx = (nextIdx + 1) % LIFT_MOODS.length;
+        curFaceIdx = nextIdx;
+        return LIFT_MOODS[nextIdx];
       }
 
       function playShakeSfx() {
@@ -6324,7 +6374,6 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
         if (now - lastShakeSfxTs < 780) return;
         lastShakeSfxTs = now;
         playShakeSfx();
-        setRandomLiftFace(Math.random() < 0.65 ? 'lift-face-dizzy' : 'lift-face-shock');
         const msg = shakePhrases[Math.floor(Math.random() * shakePhrases.length)];
         showQuickFloatingBubble(msg, 3000);
       }
@@ -6333,28 +6382,21 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
         if (isLifted) return;
         isLifted = true;
         clearTimeout(landTimer);
-        clearInterval(faceCycleTimer);
         shakeFlipTimes = [];
         lastDirX = 0;
-        bodyEl.classList.remove('avatar-landing', 'mascot-jump', 'avatar-talking', 'avatar-dancing');
-        bodyEl.classList.add('avatar-lifted');
-        setRandomLiftFace();
-        // Keep randomly switching funny faces while dangling!
-        faceCycleTimer = setInterval(() => {
-          if (isLifted) setRandomLiftFace();
-        }, 1050);
+        // 1 lift = 1 random funny face (stays on that face until picked up again!)
+        const mood = pickNextLiftMood();
+        bodyEl.classList.remove('avatar-landing', 'mascot-jump', 'avatar-talking', 'avatar-dancing', ...LIFT_FACE_LIST);
+        bodyEl.classList.add('avatar-lifted', mood.cls);
         if (hideBtn) hideBtn.classList.add('opacity-0', 'pointer-events-none');
         playLiftSfx(false);
-        const msg = liftedPhrases[Math.floor(Math.random() * liftedPhrases.length)];
-        showQuickFloatingBubble(msg, 4500);
+        showQuickFloatingBubble(mood.msg, 4500);
         startPendulumLoop();
       }
 
       function exitLiftedMode() {
         if (!isLifted) return;
         isLifted = false;
-        clearInterval(faceCycleTimer);
-        faceCycleTimer = null;
         bodyEl.classList.remove('avatar-lifted', ...LIFT_FACE_LIST);
         bodyEl.classList.remove('avatar-landing');
         void bodyEl.offsetWidth;
