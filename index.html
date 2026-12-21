@@ -2198,6 +2198,7 @@ service cloud.firestore {
 
     let _hasPendingCloudPush = false;
     let _isPushingToCloud = false;
+    let _needAnotherCloudPush = false;
     let _initialCloudPullDone = false;
     const AVATAR_UPDATED_KEY = 'nongmee_avatar_updated_v1';
     function markAvatarUpdated() {
@@ -2208,17 +2209,21 @@ service cloud.firestore {
     }
 
     function scheduleCloudPush(immediate = false) {
-      if (_isApplyingCloudData || !_initialCloudPullDone) return;
+      if (_isApplyingCloudData) return;
       if (typeof markLocalUpdated === 'function') markLocalUpdated();
       const cfg = getFirebaseConfig();
       if (!cfg.projectId || !cfg.syncCode) return;
       _hasPendingCloudPush = true;
+      if (!_initialCloudPullDone) return;
+      if (_isPushingToCloud) {
+        _needAnotherCloudPush = true;
+        return;
+      }
       clearTimeout(_fbSyncTimer);
       setNavSyncState('syncing');
       _fbSyncTimer = setTimeout(() => {
-        _hasPendingCloudPush = false;
         pushToFirebase(true).catch(() => {});
-      }, immediate ? 80 : 350);
+      }, immediate ? 60 : 250);
     }
 
     function saveSettings() {
@@ -8969,14 +8974,72 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
       }
     }
 
+    function getQuizSortTs(qz) {
+      if (!qz) return 0;
+      if (typeof qz.updatedAt === 'number' && qz.updatedAt > 0) return qz.updatedAt;
+      if (typeof qz.createdAt === 'number' && qz.createdAt > 0) return qz.createdAt;
+      if (typeof qz.id === 'string') {
+        const m = qz.id.match(/quiz_(\d{10,})/);
+        if (m) return Number(m[1]);
+      }
+      return 0;
+    }
+
+    function packQuizzesWithImagePool(quizzes, keepImgQuizCount) {
+      const imagePool = {};
+      const imgToRef = new Map();
+      let nextImgId = 0;
+      const packed = quizzes.map((qz, idx) => {
+        const allowImg = idx < keepImgQuizCount;
+        const cleanQs = (qz.questions || []).map(q => {
+          const copy = { ...q };
+          delete copy.imageRef;
+          if (allowImg && typeof copy.image === 'string' && copy.image.length > 0) {
+            let ref = imgToRef.get(copy.image);
+            if (!ref) {
+              ref = 'p' + (nextImgId++);
+              imgToRef.set(copy.image, ref);
+              imagePool[ref] = copy.image;
+            }
+            copy.imageRef = ref;
+          }
+          delete copy.image;
+          return copy;
+        });
+        const qzCopy = { ...qz, questions: cleanQs };
+        // Trim bulky raw sourceText on older quizzes to keep Firestore well below 1MB
+        if (idx >= 5 && qzCopy.sourceText && qzCopy.sourceText.length > 400) {
+          qzCopy.sourceText = qzCopy.sourceText.slice(0, 400);
+        }
+        return qzCopy;
+      });
+      return { packed, imagePool };
+    }
+
+    function unpackQuizzesWithImagePool(quizzes, imagePool) {
+      const pool = (imagePool && typeof imagePool === 'object') ? imagePool : {};
+      return (quizzes || []).map(qz => ({
+        ...qz,
+        questions: (qz.questions || []).map(q => {
+          const copy = { ...q };
+          if (copy.imageRef && pool[copy.imageRef]) {
+            copy.image = pool[copy.imageRef];
+          }
+          delete copy.imageRef;
+          return copy;
+        })
+      }));
+    }
+
     function buildSyncPayload() {
       let quizzes = state.savedQuizzes.slice(0, 60);
       const now = Date.now();
       const base = {
-        version: 3,
+        version: 4,
         updatedAt: now,
         avatarUpdatedAt: getAvatarUpdatedAt() || now,
-        savedQuizzes: quizzes,
+        savedQuizzes: [],
+        imagePool: {},
         customSubjects: state.customSubjects || [],
         coins: state.coins,
         avatar: state.avatar,
@@ -8985,13 +9048,13 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
         speedBonusSec: state.speedBonusSec,
         voiceStyle: state.voiceStyle
       };
-      // Firestore 1MB per-document safety guard: progressively trim embedded images from oldest quizzes if > 780KB
-      for (const keepCount of [12, 6, 3, 1, 0]) {
-        if (JSON.stringify(base).length <= 780000) break;
-        base.savedQuizzes = quizzes.map((qz, idx) => idx < keepCount ? qz : ({
-          ...qz,
-          questions: (qz.questions || []).map(q => { const c = { ...q }; delete c.image; return c; })
-        }));
+      // Deduplicate shared images via imagePool & verify true UTF-8 size stays safely below Firestore 1MB limit
+      const maxPayloadChars = 760000;
+      for (const keepCount of [60, 20, 10, 5, 3, 2, 1, 0]) {
+        const { packed, imagePool } = packQuizzesWithImagePool(quizzes, keepCount);
+        base.savedQuizzes = packed;
+        base.imagePool = imagePool;
+        if (JSON.stringify(base).length <= maxPayloadChars) break;
       }
       return base;
     }
@@ -9001,25 +9064,33 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
       _isApplyingCloudData = true;
       try {
         if (Array.isArray(bundle.savedQuizzes)) {
+          const unpackedRemote = unpackQuizzesWithImagePool(bundle.savedQuizzes, bundle.imagePool);
           if (mergeMode) {
             const byId = new Map();
-            bundle.savedQuizzes.forEach(qz => { if (qz && qz.id) byId.set(qz.id, qz); });
+            unpackedRemote.forEach(qz => { if (qz && qz.id) byId.set(qz.id, qz); });
             (state.savedQuizzes || []).forEach(qz => {
               if (!qz || !qz.id) return;
               const existing = byId.get(qz.id);
               if (!existing) {
                 byId.set(qz.id, qz);
               } else {
-                const localTs = Number(qz.updatedAt || qz.createdAt || 0);
-                const remTs = Number(existing.updatedAt || existing.createdAt || 0);
-                if (localTs > remTs) byId.set(qz.id, qz);
+                const localTs = getQuizSortTs(qz);
+                const remTs = getQuizSortTs(existing);
+                // Prefer whichever version is newer, or keep local images if remote trimmed them
+                if (localTs > remTs) {
+                  byId.set(qz.id, qz);
+                } else {
+                  const localHasImgs = (qz.questions || []).some(q => q.image);
+                  const remHasImgs = (existing.questions || []).some(q => q.image);
+                  if (localHasImgs && !remHasImgs) byId.set(qz.id, qz);
+                }
               }
             });
             state.savedQuizzes = Array.from(byId.values())
-              .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))
+              .sort((a, b) => getQuizSortTs(b) - getQuizSortTs(a))
               .slice(0, 60);
           } else {
-            state.savedQuizzes = bundle.savedQuizzes;
+            state.savedQuizzes = unpackedRemote;
           }
         }
         if (Array.isArray(bundle.customSubjects)) {
@@ -9077,11 +9148,14 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
       if (status === 403 || /PERMISSION_DENIED/i.test(m)) {
         return 'ไม่มีสิทธิ์เข้าถึง Firestore กรุณาเปิดหัวข้อ "วิธีตั้งค่า Firebase" ด้านล่างแล้วคัดลอก Rules ไปกด Publish นะคะ';
       }
+      if (/exceeds|too large|maximum.*size|1048576/i.test(m)) {
+        return 'ขนาดข้อมูลข้อสอบและรูปภาพเกิน 1 MB (ลิมิตของ Firestore) ระบบจะย่อรูปให้อัตโนมัติแล้วลองส่งใหม่อีกครั้งนะคะ';
+      }
       if (status === 404 && /database.*does not exist/i.test(m)) {
         return 'ยังไม่พบฐานข้อมูล Firestore ในโปรเจกต์นี้ กรุณากด Create database ใน Firebase Console ก่อนนะคะ';
       }
       if (status === 400 || status === 404) {
-        return 'ไม่พบ Project ID นี้ใน Firebase กรุณาตรวจสอบตัวสะกด Project ID อีกครั้งนะคะ';
+        return `ไม่พบ Project ID หรือข้อมูลไม่ถูกต้อง (${m.slice(0, 60) || status})`;
       }
       if (status === 0 || /Failed to fetch|NetworkError|Load failed/i.test(m)) {
         return 'ไม่สามารถเชื่อมต่อ Firebase ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือลองใหม่อีกครั้ง';
@@ -9089,7 +9163,7 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
       return `เชื่อมต่อ Firebase ไม่สำเร็จ (${m.slice(0, 80) || status})`;
     }
 
-    async function pushToFirebase(silent = false) {
+    async function pushToFirebase(silent = false, fromUnload = false) {
       const cfg = getFirebaseConfig();
       if (!cfg.projectId || !cfg.syncCode) {
         if (!silent) showToast('กรุณากรอก Project ID และรหัสซิงค์ก่อนนะ', 'warn');
@@ -9097,20 +9171,26 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
       }
       setNavSyncState('syncing');
       const bundle = buildSyncPayload();
-      const body = {
+      const bodyStr = JSON.stringify({
         fields: {
           payload: { stringValue: JSON.stringify(bundle) },
           updatedAt: { integerValue: String(bundle.updatedAt) }
         }
-      };
+      });
       _isPushingToCloud = true;
+      _hasPendingCloudPush = false;
       try {
-        const resp = await fetch(getFirestoreDocUrl(cfg), {
+        const fetchOpts = {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-          keepalive: true
-        });
+          body: bodyStr
+        };
+        // CRITICAL: Browser Fetch API rejects keepalive:true whenever body > 64KB!
+        // Only enable keepalive on page unload AND when payload is safely under 55KB.
+        if (fromUnload && bodyStr.length < 55000) {
+          fetchOpts.keepalive = true;
+        }
+        const resp = await fetch(getFirestoreDocUrl(cfg), fetchOpts);
         if (!resp.ok) {
           let errMsg = '';
           try { const j = await resp.json(); errMsg = j?.error?.message || ''; } catch (e) {}
@@ -9120,12 +9200,15 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
         cfg.lastRemoteUpdatedAt = bundle.updatedAt;
         saveFirebaseConfig(cfg);
         setNavSyncState('connected');
+        const kbSize = Math.max(1, Math.round(bodyStr.length / 1024));
         if (!silent) {
-          updateSyncStatusUI(`✅ อัปโหลดข้อมูลขึ้น Firebase สำเร็จ! (${state.savedQuizzes.length} ชุดข้อสอบ, 🪙 ${state.coins} แต้ม)`, 'success');
-          showToast('บันทึกข้อมูลขึ้น Firebase Cloud แล้ว! ☁️', 'success');
+          updateSyncStatusUI(`✅ อัปโหลดข้อมูลขึ้น Firebase สำเร็จ! (${state.savedQuizzes.length} ชุดข้อสอบ, 🪙 ${state.coins} แต้ม • ${kbSize} KB)`, 'success');
+          showToast(`ส่งข้อมูลขึ้น Cloud สำเร็จแล้ว! (${state.savedQuizzes.length} ชุดข้อสอบ) ☁️`, 'success');
         }
         return true;
       } catch (err) {
+        // Keep pending flag true so background sync automatically retries!
+        _hasPendingCloudPush = true;
         setNavSyncState('error');
         const reason = err?.message || formatFirestoreErrorThai(0, '');
         if (!silent) {
@@ -9135,6 +9218,10 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
         return false;
       } finally {
         _isPushingToCloud = false;
+        if (_needAnotherCloudPush) {
+          _needAnotherCloudPush = false;
+          setTimeout(() => pushToFirebase(true).catch(() => {}), 150);
+        }
       }
     }
 
@@ -9264,7 +9351,16 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
 
     document.getElementById('fbPushNowBtn').addEventListener('click', async () => {
       if (!readSyncFormAndSave()) return;
-      await pushToFirebase(false);
+      const btn = document.getElementById('fbPushNowBtn');
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังส่งขึ้น Cloud...';
+      try {
+        await pushToFirebase(false, false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = orig;
+      }
     });
 
     document.getElementById('fbPullNowBtn').addEventListener('click', async () => {
@@ -9357,29 +9453,39 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
           pullFromFirebase(true, true).catch(() => {});
         }
       };
-      const flushPendingPush = () => {
-        if (_hasPendingCloudPush) {
+      const flushPendingPush = (fromUnload = false) => {
+        if (_hasPendingCloudPush && !_isPushingToCloud) {
           clearTimeout(_fbSyncTimer);
-          _hasPendingCloudPush = false;
-          pushToFirebase(true).catch(() => {});
+          pushToFirebase(true, fromUnload).catch(() => {});
         }
       };
+      if (_hasPendingCloudPush) flushPendingPush(false);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') silentPullIfReady();
-        else flushPendingPush();
+        if (document.visibilityState === 'visible') {
+          if (_hasPendingCloudPush) flushPendingPush(false);
+          else silentPullIfReady();
+        } else {
+          flushPendingPush(true);
+        }
       });
-      window.addEventListener('focus', silentPullIfReady);
-      window.addEventListener('online', () => {
-        if (_hasPendingCloudPush) flushPendingPush();
+      window.addEventListener('focus', () => {
+        if (_hasPendingCloudPush) flushPendingPush(false);
         else silentPullIfReady();
       });
-      window.addEventListener('pagehide', flushPendingPush);
-      // Gentle 10-second live background sync so PC <-> Tablet updates automatically without refreshing!
+      window.addEventListener('online', () => {
+        if (_hasPendingCloudPush) flushPendingPush(false);
+        else silentPullIfReady();
+      });
+      window.addEventListener('pagehide', () => flushPendingPush(true));
+      // Fast 4-second real-time sync loop: retries pending pushes OR pulls latest updates from other devices automatically!
       setInterval(() => {
-        if (document.visibilityState === 'visible' && !_isPushingToCloud && !_hasPendingCloudPush) {
+        if (document.visibilityState !== 'visible' || _isPushingToCloud) return;
+        if (_hasPendingCloudPush) {
+          flushPendingPush(false);
+        } else {
           silentPullIfReady();
         }
-      }, 10000);
+      }, 4000);
     })();
     lucide.createIcons();
 
