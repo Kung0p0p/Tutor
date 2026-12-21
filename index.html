@@ -767,6 +767,27 @@
   </div>
 
   <!-- Firebase Cloud Sync Modal (Multi-Device Cloud-First) -->
+  <!-- ==================== QUIZ HISTORY & WRONG-ANSWER REVIEW MODAL ==================== -->
+  <div id="quizHistoryModal" class="hidden fixed inset-0 z-50 bg-[#4A3B32]/50 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bubbly-card w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden pop-in bg-[#FFFDF9]">
+      <div class="p-4 border-b-2 border-[#F3E8E2] flex items-center justify-between gap-2 bg-gradient-to-r from-indigo-50 via-pink-50 to-amber-50">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-[#4A3B32]">📜 ประวัติทำข้อสอบ & ทบทวนข้อที่เคยผิด</h3>
+          <p class="text-xs text-[#6D5B50]">เช็กคะแนนย้อนหลัง ดูข้อที่ตอบผิดทุกข้อ และกดฝึกซ้ำเฉพาะข้อที่ผิดได้เลย</p>
+        </div>
+        <button id="closeHistoryModalBtn" type="button" class="w-9 h-9 rounded-xl bg-white border border-[#EEDFD7] text-[#6D5B50] font-bold flex items-center justify-center hover:bg-rose-50 shrink-0">✕</button>
+      </div>
+      <div class="px-4 py-2.5 border-b border-[#F3E8E2] flex flex-wrap items-center justify-between gap-2 bg-white">
+        <div class="flex items-center gap-1.5">
+          <button type="button" data-hist-filter="all" class="hist-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-500 text-white">📋 ทั้งหมด</button>
+          <button type="button" data-hist-filter="wrong" class="hist-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-[#FFF8F5] text-[#6D5B50] border border-[#EEDFD7]">❌ เฉพาะรอบที่มีข้อผิด</button>
+        </div>
+        <div id="historySummaryStats" class="text-xs font-bold text-[#6D5B50]"></div>
+      </div>
+      <div id="quizHistoryList" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+    </div>
+  </div>
+
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-[#4A3B32]/45 backdrop-blur-xs flex items-center justify-center p-3">
     <div class="bubbly-card w-full max-w-md p-4 sm:p-5 space-y-3.5 pop-in max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
@@ -1656,7 +1677,11 @@ service cloud.firestore {
             <p class="text-xs text-[#8C7A70]">แยกตามหมวดหมู่วิชา ติ๊กถูกชุดที่ทำแล้ว และติดตาม % ความสำเร็จ</p>
           </div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="openHistoryModalBtn" type="button" class="btn-bubbly px-3 py-2 rounded-xl bg-indigo-50 border-2 border-indigo-200 text-indigo-800 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+            <span>📜 ประวัติทำข้อสอบ</span>
+            <span id="historyCountBadge" class="px-1.5 py-0.5 rounded-full bg-indigo-500 text-white text-[10px]">0</span>
+          </button>
           <button id="resetCompletedBtn" type="button" class="btn-bubbly px-3 py-2 rounded-xl bg-amber-100 border-2 border-amber-300 text-amber-950 font-bold text-xs sm:text-sm">
             🔄 รีเซ็ตที่ทำแล้ว
           </button>
@@ -2105,7 +2130,9 @@ service cloud.firestore {
         speedLeft: 100
       },
       savedQuizzes: [],
-      deletedQuizIds: {}
+      deletedQuizIds: {},
+      quizHistory: [],
+      historyFilter: 'all'
     };
 
     function normalizeAvatarObj(av) {
@@ -2143,6 +2170,11 @@ service cloud.firestore {
       if (rawDel) {
         const parsedDel = JSON.parse(rawDel);
         if (parsedDel && typeof parsedDel === 'object') state.deletedQuizIds = parsedDel;
+      }
+      const rawHist = localStorage.getItem('nongmee_quiz_history_v1');
+      if (rawHist) {
+        const parsedHist = JSON.parse(rawHist);
+        if (Array.isArray(parsedHist)) state.quizHistory = parsedHist;
       }
       const savedKey = localStorage.getItem(API_KEY_STORAGE);
       if (savedKey) state.geminiApiKey = savedKey;
@@ -6099,6 +6131,9 @@ service cloud.firestore {
       if (status === 403 || /PERMISSION_DENIED/i.test(msg)) {
         return 'API Key นี้ไม่มีสิทธิ์ใช้งานหรือถูกปิดอยู่ กรุณาสร้าง Key ใหม่ใน AI Studio';
       }
+      if (status === 503 || /high demand|overloaded|UNAVAILABLE/i.test(msg)) {
+        return 'เซิร์ฟเวอร์ Gemini มีคนใช้งานเยอะชั่วคราว (503) ระบบลองสลับโมเดลและส่งซ้ำให้แล้ว ลองกดอีกครั้งใน 10 วินาทีนะคะ';
+      }
       if (status === 429 || /RESOURCE_EXHAUSTED|quota/i.test(msg)) {
         return 'ใช้งานเกินโควต้าฟรีชั่วคราว ลองรอสัก 1 นาทีแล้วกดใหม่อีกครั้งนะ';
       }
@@ -6131,9 +6166,8 @@ service cloud.firestore {
     }
 
     async function callGeminiEndpoint(payload, apiKey) {
-      // Current active Google AI Studio models (Dec 2026: gemini-2.0-flash retired)
-      const models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash'];
-      // Prefer x-goog-api-key header (required/recommended for new AQ. keys), fallback to ?key= if needed
+      // Ordered from most reliable GA models -> fast lite -> newest flash fallbacks
+      const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
       const authModes = [
         (model) => ({
           url: `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -6147,6 +6181,7 @@ service cloud.firestore {
 
       async function tryModel(model) {
         let err = null;
+        let transient = false;
         for (const buildReq of authModes) {
           const req = buildReq(model);
           try {
@@ -6166,34 +6201,59 @@ service cloud.firestore {
             } catch (e) {}
             err = new Error(formatGeminiErrorThai(resp.status, apiMsg));
             if (resp.status === 401) continue;
-            if (resp.status === 400 && /API_KEY_INVALID|API key not valid/i.test(apiMsg)) return { ok: false, fatal: true, err };
-            if (resp.status === 403) return { ok: false, fatal: true, err };
-            break; // try next model for 404/429/5xx
+            if (resp.status === 400 && /API_KEY_INVALID|API key not valid/i.test(apiMsg)) return { ok: false, fatal: true, transient: false, err };
+            if (resp.status === 403) return { ok: false, fatal: true, transient: false, err };
+            if (resp.status === 503 || resp.status === 500 || resp.status === 429 || /high demand|overloaded|UNAVAILABLE/i.test(apiMsg)) {
+              transient = true;
+            }
+            break; // immediately switch to next fallback model
           } catch (netErr) {
             err = new Error(formatGeminiErrorThai(0, netErr.message));
+            transient = true;
             continue;
           }
         }
-        return { ok: false, fatal: false, err };
+        return { ok: false, fatal: false, transient, err };
       }
 
       let lastErr = null;
+      let sawTransient = false;
+
+      // Round 1: Try all models sequentially (instant switch if any model has high demand / 503!)
       for (const model of models) {
         const res = await tryModel(model);
         if (res.ok) return { data: res.data, model: res.model };
         lastErr = res.err;
+        if (res.transient) sawTransient = true;
         if (res.fatal) throw lastErr;
       }
 
-      // Dynamic fallback: ask Google AI Studio for any active Flash model available to this key
+      // Dynamic discovery fallback before retry wait
       const discovered = await discoverActiveGeminiFlashModel(apiKey);
       if (discovered && !models.includes(discovered)) {
         const res = await tryModel(discovered);
         if (res.ok) return { data: res.data, model: res.model };
-        if (res.err) lastErr = res.err;
+        lastErr = res.err;
+        if (res.transient) sawTransient = true;
       }
 
-      throw lastErr || new Error('เชื่อมต่อ Gemini ไม่สำเร็จ');
+      // Round 2: Auto-retry after short 1.6s backoff if server had temporary high demand / 503 / 429
+      if (sawTransient) {
+        await new Promise(r => setTimeout(r, 1600));
+        const retryList = discovered && !models.includes(discovered) ? [discovered, ...models] : models;
+        for (const model of retryList.slice(0, 3)) {
+          const res = await tryModel(model);
+          if (res.ok) return { data: res.data, model: res.model };
+          lastErr = res.err;
+          if (res.fatal) throw lastErr;
+        }
+      }
+
+      throw lastErr || new Error('เชื่อมต่อ Gemini ไม่สำเร็จ กรุณาตรวจสอบ API Key');
+    }
+
+    function promptNeedsVisualImage(promptText) {
+      return /(จากภาพ|จากรูป|ในภาพ|ในรูป|ตามภาพ|ตามรูป|ดูภาพ|ดูรูป|ภาพประกอบ|ภาพด้าน|รูปด้าน|รูปที่\s*\d|ภาพที่\s*\d|แผนภาพ|แผนภูมิ|ตาราง|กราฟ|ปฏิทิน|นาฬิกา|เส้นจำนวน|รูปเรขาคณิต|ข้างต้น|ด้านบน|ด้านล่าง|picture|image|figure|diagram|chart|graph|table|shown|above|below|illustrat)/i.test(String(promptText || ''));
     }
 
     async function generateWithGemini(text, images, count, gradeLevel, opts = {}) {
@@ -6209,10 +6269,11 @@ service cloud.firestore {
       const avoidBlock = (opts.avoidPrompts && opts.avoidPrompts.length > 0)
         ? `\nห้ามออกคำถามซ้ำกับข้อเหล่านี้:\n- ${opts.avoidPrompts.slice(-25).join('\n- ')}`
         : '';
-      const wantImages = Boolean(opts.includeImages && images && images.length > 0);
-      const maxImgQuestions = Math.max(1, Math.min(2, Math.round(count * 0.12)));
+      const hasAnyImages = Boolean(images && images.length > 0);
+      const wantImages = Boolean(opts.includeImages && hasAnyImages);
+      const maxImgQuestions = Math.max(2, Math.min(5, Math.round(count * 0.25)));
       const imageInstruction = wantImages
-        ? `7. ข้อสอบจากรูปภาพประกอบ (มีรูปแนบ ${images.length} รูป index 0 ถึง ${images.length - 1}): ให้สร้างข้อที่มีภาพประกอบ **ไม่เกิน ${maxImgQuestions} ข้อ** (หรือ 0 ข้อหากหน้าหนังสือมีแต่ตัวหนังสือ) และใส่ "imageIndex" กับ "cropBox": [ymin, xmin, ymax, xmax] (พิกัด 0-1000) **เฉพาะข้อที่ต้องดูรูปภาพ/แผนภาพ/ตารางในภาพนั้นจริงๆ เพื่อตอบคำถามเท่านั้น** ห้ามใส่ภาพที่ไม่สัมพันธ์กับคำถามเด็ดขาด`
+        ? `7. ข้อสอบจากรูปภาพประกอบ (มีรูปแนบ ${images.length} รูป index 0 ถึง ${images.length - 1}): **กฎเหล็ก: ทุกข้อที่โจทย์อ้างถึงภาพ/รูป/แผนภาพ/ตาราง/กราฟ (เช่น "จากภาพ", "ตามรูป", "จากตาราง", "Look at the picture") ต้องใส่ "imageIndex" และ "cropBox": [ymin, xmin, ymax, xmax] (พิกัด 0-1000 ครอบภาพประกอบให้ครบไม่ขาดขอบ) เสมอ ห้ามแต่งโจทย์ถามเกี่ยวกับภาพโดยไม่แนบภาพเด็ดขาด!** ส่วนข้อที่เป็นตัวหนังสือล้วนและไม่ต้องดูภาพ ไม่ต้องใส่ imageIndex`
         : '';
 
       const parts = [{
@@ -6256,13 +6317,37 @@ ${text ? '\nเนื้อหาเพิ่มเติม:\n' + text : ''}`
 
       const results = [];
       let attachedImgCount = 0;
+      let lastAttachedImg = '';
+      const genCropCache = {};
       const sliced = parsed.slice(0, count);
       for (let idx = 0; idx < sliced.length; idx++) {
         const q = sliced[idx];
         let qImage = '';
-        if (wantImages && attachedImgCount < maxImgQuestions && typeof q.imageIndex === 'number' && q.imageIndex >= 0 && images[q.imageIndex]) {
-          qImage = await cropAndCompressImage(images[q.imageIndex].dataUrl, q.cropBox);
-          if (qImage) attachedImgCount++;
+        const needsVisual = promptNeedsVisualImage(q.prompt);
+        const rawIdx = (q.imageIndex !== null && q.imageIndex !== undefined && q.imageIndex !== '') ? Number(q.imageIndex) : -1;
+        const hasValidIdx = Number.isInteger(rawIdx) && rawIdx >= 0 && images[rawIdx] && !images[rawIdx].isRawPdf;
+
+        // ALWAYS attach image whenever the question references a picture/diagram/table (never leave a visual question blank!)
+        if (hasAnyImages && hasValidIdx && (needsVisual || (wantImages && attachedImgCount < maxImgQuestions))) {
+          const validCrop = Array.isArray(q.cropBox) && q.cropBox.length === 4;
+          const cKey = `g_${rawIdx}_${validCrop ? q.cropBox.join('_') : 'full'}`;
+          if (!genCropCache[cKey]) {
+            genCropCache[cKey] = await cropAndCompressImage(images[rawIdx].dataUrl, images[rawIdx].isStandaloneFigure ? null : (validCrop ? q.cropBox : null), 820);
+          }
+          qImage = genCropCache[cKey];
+          if (qImage) { attachedImgCount++; lastAttachedImg = qImage; }
+        } else if (hasAnyImages && needsVisual) {
+          // Safety net: question mentions a picture/diagram but AI omitted imageIndex -> reuse previous diagram or attach source image!
+          if (lastAttachedImg) {
+            qImage = lastAttachedImg;
+          } else {
+            const fallbackImg = images.find(im => im && !im.isRawPdf);
+            if (fallbackImg) {
+              if (!genCropCache['fb_0']) genCropCache['fb_0'] = await cropAndCompressImage(fallbackImg.dataUrl, null, 820);
+              qImage = genCropCache['fb_0'];
+              if (qImage) lastAttachedImg = qImage;
+            }
+          }
         }
 
         // Strict 3-choice & answer consistency verification
@@ -6474,6 +6559,20 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
             const cKey = `crop_${rawImgIdx}_${validCrop ? q.cropBox.join('_') : 'full'}`;
             if (!cropCache[cKey]) cropCache[cKey] = await cropAndCompressImage(targetImg.dataUrl, validCrop ? q.cropBox : null, 820);
             qImage = cropCache[cKey];
+          }
+        }
+
+        // Safety net: if the question text refers to a picture/diagram/table but AI omitted imageIndex, attach the previous diagram or page image!
+        if (!qImage && hasImgs && promptNeedsVisualImage(q.prompt)) {
+          const prevWithImg = batchResults.length > 0 ? batchResults[batchResults.length - 1].image : '';
+          if (prevWithImg) {
+            qImage = prevWithImg;
+          } else {
+            const fbImg = batchImages.find(im => im && !im.isRawPdf);
+            if (fbImg) {
+              if (!cropCache['exact_fb_0']) cropCache['exact_fb_0'] = await cropAndCompressImage(fbImg.dataUrl, null, 820);
+              qImage = cropCache['exact_fb_0'];
+            }
           }
         }
 
@@ -7165,7 +7264,10 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
           prompt: q.prompt,
           yourAnswer: userText,
           correctAnswer: q.correctAnswer || validList[0] || '',
-          explanation: q.explanation
+          explanation: q.explanation || '',
+          qType: 'short_answer',
+          options: [],
+          correctIndex: 0
         });
         feedbackBox.className = 'sticky bottom-2 z-20 rounded-2xl p-3.5 border-2 shadow-xl slide-up bg-rose-50 border-rose-400 text-rose-950';
         feedbackTitle.textContent = `💡 ยังไม่ใช่นะ (+3 แต้มความพยายาม!) คำตอบคือ: ${q.correctAnswer || validList[0] || ''}`;
@@ -7252,7 +7354,10 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
           prompt: q.prompt,
           yourAnswer: q.options[selectedIndex],
           correctAnswer: q.options[q.correctIndex],
-          explanation: q.explanation
+          explanation: q.explanation || '',
+          qType: 'mcq',
+          options: Array.isArray(q.options) ? [...q.options] : [],
+          correctIndex: q.correctIndex
         });
 
         feedbackBox.className = 'sticky bottom-2 z-20 rounded-2xl p-3.5 border-2 shadow-xl slide-up bg-rose-50 border-rose-400 text-rose-950';
@@ -7360,6 +7465,37 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
         } else if (saveResultBtn) {
           saveResultBtn.innerHTML = '<span>💾 บันทึกเข้าคลัง</span>';
         }
+      }
+
+      // Record exam attempt in persistent Quiz History (synced to Cloud!)
+      if (total > 0) {
+        const histEntry = {
+          id: 'hist_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          quizId: state.currentQuiz?.id || '',
+          title: state.currentQuiz?.title || 'ชุดข้อสอบ',
+          subject: state.currentQuiz?.subject || 'general',
+          playedAt: Date.now(),
+          correctCount: g.correctCount,
+          total,
+          percent: Math.round(ratio * 100),
+          score: g.score,
+          stars,
+          wrongItems: g.wrongItems.map(w => ({
+            prompt: w.prompt,
+            yourAnswer: w.yourAnswer,
+            correctAnswer: w.correctAnswer,
+            explanation: w.explanation || '',
+            qType: w.qType || 'mcq',
+            options: Array.isArray(w.options) ? w.options : [],
+            correctIndex: typeof w.correctIndex === 'number' ? w.correctIndex : 0
+          }))
+        };
+        if (!Array.isArray(state.quizHistory)) state.quizHistory = [];
+        state.quizHistory.unshift(histEntry);
+        state.quizHistory = state.quizHistory.slice(0, 60);
+        try { localStorage.setItem('nongmee_quiz_history_v1', JSON.stringify(state.quizHistory)); } catch (e) {}
+        if (typeof updateHistoryBadge === 'function') updateHistoryBadge();
+        scheduleCloudPush(true);
       }
 
       const reviewBox = document.getElementById('wrongReviewContainer');
@@ -9056,6 +9192,7 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
         avatarUpdatedAt: getAvatarUpdatedAt() || now,
         savedQuizzes: [],
         deletedQuizIds: state.deletedQuizIds || {},
+        quizHistory: (state.quizHistory || []).slice(0, 60),
         imagePool: {},
         customSubjects: state.customSubjects || [],
         coins: state.coins,
@@ -9155,6 +9292,13 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
         }
         if (Array.isArray(bundle.unlockedStickers)) {
           state.unlockedStickers = [...new Set([...(state.unlockedStickers || []), ...bundle.unlockedStickers])];
+        }
+        if (Array.isArray(bundle.quizHistory)) {
+          state.quizHistory = bundle.quizHistory.slice(0, 60);
+          try { localStorage.setItem('nongmee_quiz_history_v1', JSON.stringify(state.quizHistory)); } catch (e) {}
+          if (typeof updateHistoryBadge === 'function') updateHistoryBadge();
+          const hModal = document.getElementById('quizHistoryModal');
+          if (hModal && !hModal.classList.contains('hidden') && typeof renderQuizHistory === 'function') renderQuizHistory();
         }
         if (typeof bundle.speedBonusSec === 'number') state.speedBonusSec = Math.min(30, Math.max(0, bundle.speedBonusSec));
         if (bundle.voiceStyle && MAGICAL_VOICE_PRESETS[bundle.voiceStyle]) state.voiceStyle = bundle.voiceStyle;
@@ -9465,11 +9609,199 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
       e.target.value = '';
     });
 
+    // ==================== QUIZ HISTORY & WRONG-ANSWER REVIEW ====================
+    function updateHistoryBadge() {
+      const b = document.getElementById('historyCountBadge');
+      if (b) b.textContent = String((state.quizHistory || []).length);
+    }
+
+    function formatThaiDateTime(ts) {
+      if (!ts) return '';
+      try {
+        return new Date(ts).toLocaleString('th-TH', {
+          day: 'numeric', month: 'short', year: '2-digit',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) {
+        return new Date(ts).toLocaleDateString('th-TH');
+      }
+    }
+
+    function renderQuizHistory() {
+      const listEl = document.getElementById('quizHistoryList');
+      const statsEl = document.getElementById('historySummaryStats');
+      if (!listEl) return;
+
+      const all = Array.isArray(state.quizHistory) ? state.quizHistory : [];
+      const totalWrong = all.reduce((acc, h) => acc + ((h.wrongItems && h.wrongItems.length) || 0), 0);
+      const avgPct = all.length ? Math.round(all.reduce((acc, h) => acc + (h.percent || 0), 0) / all.length) : 0;
+      if (statsEl) {
+        statsEl.textContent = all.length
+          ? `ทำแล้ว ${all.length} ครั้ง • เฉลี่ย ${avgPct}% • ข้อผิดสะสม ${totalWrong} ข้อ`
+          : 'ยังไม่มีประวัติการทำข้อสอบ';
+      }
+
+      const filtered = state.historyFilter === 'wrong'
+        ? all.filter(h => Array.isArray(h.wrongItems) && h.wrongItems.length > 0)
+        : all;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="text-center py-10 space-y-2 text-[#8C7A70]">
+            <div class="text-4xl">${state.historyFilter === 'wrong' ? '🎉' : '📜'}</div>
+            <p class="font-bold text-sm text-[#4A3B32]">${state.historyFilter === 'wrong' ? 'ยอดเยี่ยม! ไม่มีรอบที่ตอบผิดเลย' : 'ยังไม่มีประวัติทำข้อสอบเลยนะ'}</p>
+            <p class="text-xs">เมื่อทำข้อสอบจบชุด ระบบจะบันทึกคะแนนและข้อที่เคยผิดเก็บไว้ให้ทบทวนตรงนี้อัตโนมัติค่ะ</p>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((h) => {
+        const sub = getSubjectMeta(h.subject);
+        const wrongs = Array.isArray(h.wrongItems) ? h.wrongItems : [];
+        const starsHtml = [1, 2, 3].map(n => n <= (h.stars || 0) ? '⭐' : '<span class="opacity-25">⭐</span>').join('');
+        const wrongListHtml = wrongs.length > 0
+          ? `<div class="mt-2.5 pt-2.5 border-t border-rose-100 space-y-2">
+               <div class="flex flex-wrap items-center justify-between gap-2">
+                 <span class="text-xs font-bold text-rose-700">❌ ข้อที่ตอบผิด (${wrongs.length} ข้อ):</span>
+                 <button type="button" data-replay-wrong="${h.id}"
+                   class="btn-bubbly px-2.5 py-1 rounded-lg bg-rose-500 text-white text-[11px] font-bold shadow-xs">
+                   🔁 ฝึกทำเฉพาะ ${wrongs.length} ข้อนี้ใหม่
+                 </button>
+               </div>
+               <div class="space-y-1.5">
+                 ${wrongs.map((w, wi) => `
+                   <div class="p-2.5 rounded-xl bg-rose-50/60 border border-rose-200/80 text-xs space-y-1">
+                     <p class="font-bold text-[#4A3B32]">${wi + 1}. ${escapeHtml(w.prompt)}</p>
+                     <p class="text-rose-700 font-semibold">❌ ที่ตอบ: ${escapeHtml(w.yourAnswer || '-')}</p>
+                     <p class="text-emerald-700 font-bold">✅ เฉลย: ${escapeHtml(w.correctAnswer || '-')}</p>
+                     ${w.explanation ? `<p class="text-[#6D5B50] leading-snug">💡 ${escapeHtml(w.explanation)}</p>` : ''}
+                   </div>
+                 `).join('')}
+               </div>
+             </div>`
+          : `<div class="mt-2 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">
+               🎉 ตอบถูกครบทุกข้อ ไม่มีข้อผิดเลย!
+             </div>`;
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-white border-2 border-[#F0E3DC] shadow-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${sub.badgeClass}">${sub.icon} ${escapeHtml(sub.name)}</span>
+                  <span class="text-[11px] text-[#8C7A70] font-semibold">🕒 ${escapeHtml(formatThaiDateTime(h.playedAt))}</span>
+                </div>
+                <h4 class="font-bold text-sm text-[#4A3B32] truncate">${escapeHtml(h.title || 'ชุดข้อสอบ')}</h4>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                  <span class="text-emerald-700">ถูก ${h.correctCount}/${h.total} ข้อ (${h.percent}%)</span>
+                  <span class="text-amber-600">🪙 ${h.score} แต้ม</span>
+                  <span>${starsHtml}</span>
+                </div>
+              </div>
+              <button type="button" data-del-hist="${h.id}" title="ลบประวัตินี้"
+                class="px-2 py-1 rounded-lg text-xs font-bold text-rose-400 hover:bg-rose-50 hover:text-rose-600 shrink-0">🗑️</button>
+            </div>
+            ${wrongListHtml}
+          </div>`;
+      }).join('');
+    }
+
+    const openHistoryModalBtn = document.getElementById('openHistoryModalBtn');
+    const closeHistoryModalBtn = document.getElementById('closeHistoryModalBtn');
+    const quizHistoryModal = document.getElementById('quizHistoryModal');
+    if (openHistoryModalBtn && quizHistoryModal) {
+      openHistoryModalBtn.addEventListener('click', () => {
+        renderQuizHistory();
+        quizHistoryModal.classList.remove('hidden');
+      });
+    }
+    if (closeHistoryModalBtn && quizHistoryModal) {
+      closeHistoryModalBtn.addEventListener('click', () => quizHistoryModal.classList.add('hidden'));
+    }
+    if (quizHistoryModal) {
+      quizHistoryModal.addEventListener('click', (e) => {
+        if (e.target.id === 'quizHistoryModal') quizHistoryModal.classList.add('hidden');
+      });
+    }
+    document.querySelectorAll('.hist-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.historyFilter = btn.dataset.histFilter || 'all';
+        document.querySelectorAll('.hist-filter-btn').forEach(b => {
+          const active = b.dataset.histFilter === state.historyFilter;
+          b.className = active
+            ? 'hist-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-indigo-500 text-white'
+            : 'hist-filter-btn px-3 py-1 rounded-xl text-xs font-bold bg-[#FFF8F5] text-[#6D5B50] border border-[#EEDFD7]';
+        });
+        renderQuizHistory();
+      });
+    });
+
+    const quizHistoryListEl = document.getElementById('quizHistoryList');
+    if (quizHistoryListEl) {
+      quizHistoryListEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('[data-del-hist]');
+        if (delBtn) {
+          const hid = delBtn.dataset.delHist;
+          state.quizHistory = (state.quizHistory || []).filter(h => h.id !== hid);
+          try { localStorage.setItem('nongmee_quiz_history_v1', JSON.stringify(state.quizHistory)); } catch (e2) {}
+          updateHistoryBadge();
+          renderQuizHistory();
+          scheduleCloudPush(true);
+          showToast('ลบประวัติรอบนี้แล้ว', 'info');
+          return;
+        }
+        const replayBtn = e.target.closest('[data-replay-wrong]');
+        if (replayBtn) {
+          const hid = replayBtn.dataset.replayWrong;
+          const entry = (state.quizHistory || []).find(h => h.id === hid);
+          if (!entry || !Array.isArray(entry.wrongItems) || !entry.wrongItems.length) return;
+          // Try to locate original images from savedQuizzes if available
+          const origQuiz = (state.savedQuizzes || []).find(q => q.id === entry.quizId);
+          const practiceQs = entry.wrongItems.map((w, i) => {
+            const matchedOrig = origQuiz && (origQuiz.questions || []).find(oq => oq.prompt === w.prompt);
+            if (matchedOrig) return { ...matchedOrig, id: 'retry_' + (i + 1) };
+            if (w.qType === 'short_answer' || !w.options || w.options.length < 2) {
+              return {
+                id: 'retry_' + (i + 1),
+                type: 'short_answer',
+                category: '🔁 ทบทวนข้อที่เคยผิด',
+                prompt: w.prompt,
+                options: [],
+                correctAnswer: w.correctAnswer,
+                acceptedAnswers: [w.correctAnswer],
+                correctIndex: 0,
+                explanation: w.explanation || ''
+              };
+            }
+            return {
+              id: 'retry_' + (i + 1),
+              type: 'mcq',
+              category: '🔁 ทบทวนข้อที่เคยผิด',
+              prompt: w.prompt,
+              options: w.options,
+              correctIndex: Math.min(Math.max(0, w.correctIndex || 0), w.options.length - 1),
+              explanation: w.explanation || ''
+            };
+          });
+          const reviewQuiz = {
+            id: 'review_' + Date.now(),
+            title: `🔁 ทบทวนข้อผิด: ${entry.title}`,
+            subject: entry.subject || 'general',
+            gradeLevel: state.gradeLevel,
+            questions: practiceQs
+          };
+          if (quizHistoryModal) quizHistoryModal.classList.add('hidden');
+          startQuizGame(reviewQuiz);
+        }
+      });
+    }
+
     // Init
     populateSubjectDropdowns();
     updateSetCountUI(state.setCount);
     syncAllAvatarDisplays();
     updateLibraryBadge();
+    updateHistoryBadge();
     updateTextStats();
     renderMenuStickers();
     updateSyncStatusUI();
