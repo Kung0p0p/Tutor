@@ -2104,7 +2104,8 @@ service cloud.firestore {
         speedTimerId: null,
         speedLeft: 100
       },
-      savedQuizzes: []
+      savedQuizzes: [],
+      deletedQuizIds: {}
     };
 
     function normalizeAvatarObj(av) {
@@ -2138,6 +2139,11 @@ service cloud.firestore {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) state.savedQuizzes = JSON.parse(raw);
+      const rawDel = localStorage.getItem('nongmee_deleted_quizzes_v1');
+      if (rawDel) {
+        const parsedDel = JSON.parse(rawDel);
+        if (parsedDel && typeof parsedDel === 'object') state.deletedQuizIds = parsedDel;
+      }
       const savedKey = localStorage.getItem(API_KEY_STORAGE);
       if (savedKey) state.geminiApiKey = savedKey;
       const savedStickers = localStorage.getItem(STICKER_STORAGE);
@@ -2317,6 +2323,8 @@ service cloud.firestore {
 
     function saveLibraryToStorage() {
       markLocalUpdated();
+      if (state.currentQuiz) state.currentQuiz.updatedAt = Date.now();
+      try { localStorage.setItem('nongmee_deleted_quizzes_v1', JSON.stringify(state.deletedQuizIds || {})); } catch (e) {}
       const list = state.savedQuizzes.slice(0, 60);
       let savedOk = false;
       try {
@@ -8457,10 +8465,18 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
           showToast(`เปิดชุด "${quiz.title}" เพื่อแก้ไขหรือเพิ่มข้อแล้ว ✏️`, 'info');
         }
       } else if (delBtn) {
-        state.savedQuizzes = state.savedQuizzes.filter(q => q.id !== delBtn.dataset.delLib);
+        const delId = delBtn.dataset.delLib;
+        if (!state.deletedQuizIds || typeof state.deletedQuizIds !== 'object') state.deletedQuizIds = {};
+        state.deletedQuizIds[delId] = Date.now();
+        state.savedQuizzes = state.savedQuizzes.filter(q => q.id !== delId);
+        if (state.currentQuiz && state.currentQuiz.id === delId) {
+          state.currentQuiz = null;
+          const sec = document.getElementById('previewEditorSection');
+          if (sec) sec.classList.add('hidden');
+        }
         saveLibraryToStorage();
         renderLibrary();
-        showToast('ลบชุดข้อสอบเรียบร้อยแล้ว', 'info');
+        showToast('ลบชุดข้อสอบเรียบร้อยแล้ว (ซิงค์ลบทุกเครื่องอัตโนมัติ)', 'info');
       }
     });
 
@@ -9039,6 +9055,7 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
         updatedAt: now,
         avatarUpdatedAt: getAvatarUpdatedAt() || now,
         savedQuizzes: [],
+        deletedQuizIds: state.deletedQuizIds || {},
         imagePool: {},
         customSubjects: state.customSubjects || [],
         coins: state.coins,
@@ -9063,34 +9080,58 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
       if (!bundle || typeof bundle !== 'object') return;
       _isApplyingCloudData = true;
       try {
+        // Merge deletion tombstones (prune >30 days old) so deleted quizzes NEVER resurrect!
+        const mergedDeleted = { ...(state.deletedQuizIds || {}) };
+        if (bundle.deletedQuizIds && typeof bundle.deletedQuizIds === 'object') {
+          Object.entries(bundle.deletedQuizIds).forEach(([id, ts]) => {
+            const nTs = Number(ts || 0);
+            if (!mergedDeleted[id] || nTs > mergedDeleted[id]) mergedDeleted[id] = nTs;
+          });
+        }
+        const cutoff30d = Date.now() - 30 * 24 * 3600 * 1000;
+        Object.keys(mergedDeleted).forEach(id => {
+          if (mergedDeleted[id] && mergedDeleted[id] < cutoff30d) delete mergedDeleted[id];
+        });
+        state.deletedQuizIds = mergedDeleted;
+
         if (Array.isArray(bundle.savedQuizzes)) {
-          const unpackedRemote = unpackQuizzesWithImagePool(bundle.savedQuizzes, bundle.imagePool);
+          const unpackedRemote = unpackQuizzesWithImagePool(bundle.savedQuizzes, bundle.imagePool)
+            .filter(qz => {
+              if (!qz || !qz.id) return false;
+              const delTs = Number(mergedDeleted[qz.id] || 0);
+              return !delTs || getQuizSortTs(qz) > delTs;
+            });
           if (mergeMode) {
             const byId = new Map();
-            unpackedRemote.forEach(qz => { if (qz && qz.id) byId.set(qz.id, qz); });
+            unpackedRemote.forEach(qz => byId.set(qz.id, qz));
             (state.savedQuizzes || []).forEach(qz => {
               if (!qz || !qz.id) return;
+              const delTs = Number(mergedDeleted[qz.id] || 0);
+              if (delTs && getQuizSortTs(qz) <= delTs) return;
               const existing = byId.get(qz.id);
               if (!existing) {
                 byId.set(qz.id, qz);
-              } else {
-                const localTs = getQuizSortTs(qz);
-                const remTs = getQuizSortTs(existing);
-                // Prefer whichever version is newer, or keep local images if remote trimmed them
-                if (localTs > remTs) {
-                  byId.set(qz.id, qz);
-                } else {
-                  const localHasImgs = (qz.questions || []).some(q => q.image);
-                  const remHasImgs = (existing.questions || []).some(q => q.image);
-                  if (localHasImgs && !remHasImgs) byId.set(qz.id, qz);
-                }
+              } else if (getQuizSortTs(qz) > getQuizSortTs(existing)) {
+                byId.set(qz.id, qz);
               }
             });
             state.savedQuizzes = Array.from(byId.values())
               .sort((a, b) => getQuizSortTs(b) - getQuizSortTs(a))
               .slice(0, 60);
           } else {
+            // Authoritative Last-Write-Wins: mirror exact latest cloud state (deletions & edits apply immediately!)
             state.savedQuizzes = unpackedRemote;
+          }
+          // Keep open Preview Editor in sync if currentQuiz was edited or deleted on another device
+          if (state.currentQuiz) {
+            const updatedCur = state.savedQuizzes.find(q => q.id === state.currentQuiz.id);
+            if (!updatedCur) {
+              state.currentQuiz = null;
+              const sec = document.getElementById('previewEditorSection');
+              if (sec) sec.classList.add('hidden');
+            } else {
+              state.currentQuiz = updatedCur;
+            }
           }
         }
         if (Array.isArray(bundle.customSubjects)) {
@@ -9120,6 +9161,7 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
 
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state.savedQuizzes.slice(0, 60)));
+          localStorage.setItem('nongmee_deleted_quizzes_v1', JSON.stringify(state.deletedQuizIds || {}));
           localStorage.setItem(SUBJECTS_STORAGE, JSON.stringify(state.customSubjects || []));
           localStorage.setItem(AVATAR_STORAGE, JSON.stringify({ coins: state.coins, avatar: state.avatar, ownedItems: state.ownedItems }));
           localStorage.setItem(STICKER_STORAGE, JSON.stringify(state.unlockedStickers));
@@ -9265,16 +9307,17 @@ ${batchText ? '\nข้อความจากเอกสารในส่ว
 
         const localCountBefore = (state.savedQuizzes || []).length;
         const remoteCount = Array.isArray(bundle.savedQuizzes) ? bundle.savedQuizzes.length : 0;
-        const localTs = getLocalUpdatedAt();
-        // Safe smart-merge preserves local quizzes while adopting newer cloud avatar/coins/quizzes!
-        const shouldMerge = silent || (localCountBefore > 0 && remoteCount === 0) || (localTs > remoteUpdatedAt);
-        applySyncPayload(bundle, shouldMerge);
+        const remoteHasDeletes = bundle.deletedQuizIds && Object.keys(bundle.deletedQuizIds).length > 0;
+        // Authoritative Last-Write-Wins:
+        // Cloud holds the latest action (delete / edit / add). NEVER re-merge stale local quizzes back in!
+        // Only merge on very first connection if Cloud is completely brand-new/empty while this device already had local quizzes.
+        const isFirstLinkToEmptyCloud = !cfg.lastRemoteUpdatedAt && remoteCount === 0 && !remoteHasDeletes && localCountBefore > 0;
+        applySyncPayload(bundle, isFirstLinkToEmptyCloud);
         cfg.lastSyncedAt = Date.now();
         cfg.lastRemoteUpdatedAt = remoteUpdatedAt || Date.now();
         saveFirebaseConfig(cfg);
         setNavSyncState('connected');
-        // If local had quizzes that weren't on cloud yet, push the merged result right back up!
-        if (shouldMerge && state.savedQuizzes.length > remoteCount) {
+        if (isFirstLinkToEmptyCloud && state.savedQuizzes.length > 0) {
           pushToFirebase(true).catch(() => {});
         }
         if (!silent) {
